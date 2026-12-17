@@ -60,7 +60,7 @@ export const SITES = congelar({
       teste: 'https://adesampa.com.br/homolog/',
       producao: 'https://adesampa.com.br/',
     },
-    pastaFtp: { teste: 'homolog', producao: '.' },
+    pastaFtp: { teste: 'intranet/homolog', producao: '.' },
     publicar: true,
   },
   tech: {
@@ -69,7 +69,7 @@ export const SITES = congelar({
       teste: 'https://adesampa.com.br/homolog/sampa-tech/',
       producao: 'https://adesampa.com.br/sampa-tech/',
     },
-    pastaFtp: { teste: 'homolog/sampa-tech', producao: 'sampa-tech' },
+    pastaFtp: { teste: 'intranet/homolog/sampa-tech', producao: 'sampa-tech' },
     publicar: true,
   },
   empreende: {
@@ -78,7 +78,7 @@ export const SITES = congelar({
       teste: 'https://adesampa.com.br/homolog/sampa-empreende/',
       producao: 'https://adesampa.com.br/sampa-empreende/',
     },
-    pastaFtp: { teste: 'homolog/sampa-empreende', producao: 'sampa-empreende' },
+    pastaFtp: { teste: 'intranet/homolog/sampa-empreende', producao: 'sampa-empreende' },
     publicar: true,
   },
   teia: {
@@ -87,7 +87,7 @@ export const SITES = congelar({
       teste: 'https://adesampa.com.br/homolog/teia/',
       producao: 'https://adesampa.com.br/teia/',
     },
-    pastaFtp: { teste: 'homolog/teia', producao: 'teia' },
+    pastaFtp: { teste: 'intranet/homolog/teia', producao: 'teia' },
     publicar: true,
   },
   exemplo: {
@@ -96,7 +96,7 @@ export const SITES = congelar({
       teste: 'https://adesampa.com.br/homolog/exemplo/',
       producao: 'https://adesampa.com.br/exemplo/',
     },
-    pastaFtp: { teste: 'homolog/exemplo', producao: 'exemplo' },
+    pastaFtp: { teste: 'intranet/homolog/exemplo', producao: 'exemplo' },
     publicar: false,
   },
 } as const satisfies Record<string, Site>);
