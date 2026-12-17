@@ -1,0 +1,46 @@
+---
+/*
+ * Bloco de um curso: foto à esquerda; situação das inscrições, título, texto, lista com check e botão à direita
+ * (Figma: "Curso fábrica de negócios" 412:24469 e "Curso de gestão de negócios" 412:24505).
+ */
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import Botao from './Botao.astro';
+import Trechos from './Trechos.astro';
+import check from '../assets/icones/check.svg?url';
+
+interface Props {
+  id: string;
+  /** verde = inscrições abertas; amarelo = em breve. */
+  status: { texto: string; cor: 'verde' | 'amarelo' };
+  titulo: string;
+  texto: string;
+  itens: string[];
+  botao: { texto: string; link: string };
+  imagem: ImageMetadata;
+  imagemAlt: string;
+  /** Parte da foto que fica visível quando ela precisa ser cortada: 'centro' ou 'baixo'. */
+  imagemFoco?: 'centro' | 'baixo';
+  clara?: boolean;
+}
+const { id, status, titulo, texto, itens, botao, imagem, imagemAlt, imagemFoco = 'centro', clara = false } = Astro.props;
+---
+<section class:list={['curso', { 'curso--clara': clara }]} id={id} aria-labelledby={`titulo-${id}`}>
+    <div class="container curso__inner">
+        <div class:list={['curso__foto', `curso__foto--${imagemFoco}`]}>
+            <Picture src={imagem} alt={imagemAlt} formats={['avif', 'webp']} fallbackFormat="jpg" widths={[508, 1016]} sizes="(max-width: 1023px) 100vw, 508px" />
+        </div>
+        <div class="curso__textos">
+            <p class={`status status--${status.cor}`}>
+                <span class="status__bolinha" aria-hidden="true"></span>
+                <span class="etiqueta etiqueta--clara">{status.texto}</span>
+            </p>
+            <h2 id={`titulo-${id}`} class="h-secao">{titulo}</h2>
+            <p class="texto-1">{texto}</p>
+            <ul class="lista-check">
+                {itens.map((item) => <li><img src={check} alt="" width="18" height="17"><span><Trechos texto={item} /></span></li>)}
+            </ul>
+            <Botao texto={botao.texto} link={botao.link} />
+        </div>
+    </div>
+</section>

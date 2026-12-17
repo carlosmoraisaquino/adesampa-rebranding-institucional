@@ -1,0 +1,21 @@
+---
+/*
+ * Trilha "Início / Comunicação / Notícias". O último item sem link é a página atual.
+ * pendente: true = página que ainda não existe (aparece, mas não clica e não é a página atual).
+ */
+interface Props {
+  itens: { rotulo: string; href?: string; pendente?: boolean }[];
+}
+const { itens } = Astro.props;
+---
+<nav class="breadcrumb" aria-label="Você está em">
+    <ol>
+        {itens.map((item) => (
+            <li>{item.href
+                ? <a href={item.href}>{item.rotulo}</a>
+                : item.pendente
+                    ? <span data-link-pendente="true">{item.rotulo}</span>
+                    : <span aria-current="page">{item.rotulo}</span>}</li>
+        ))}
+    </ol>
+</nav>

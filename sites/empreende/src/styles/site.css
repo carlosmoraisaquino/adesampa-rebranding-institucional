@@ -1,0 +1,254 @@
+/* ==========================================================================
+   Site Sampa Empreende (ADE SAMPA) — estilos das páginas. Cabeçalho/rodapé: packages/ui.
+   Medidas do Figma (frame "Sampa Empreende" 412:24382; 1440 px). Base copiada do site Sampa Tech.
+   Desvios de cor por acessibilidade (WCAG AA) estão marcados com "AA:".
+   ========================================================================== */
+
+:root {
+    --emp-200: #001B4D;    /* Empreende/200: hero, faixas escuras */
+    --emp-150: #05245C;    /* Empreende/150 */
+    --emp-100: #042F80;    /* Empreende/100: pílula do selo, títulos */
+    --emp-001: #1158D4;    /* Empreende/001: botões, etiquetas, ícones */
+    --emp-n100: #327CFE;   /* Empreende/-100 */
+    --emp-n200: #BEDDFF;   /* Empreende/-200: fundo do submenu, bordas claras */
+    --emp-n300: #F4F9FF;   /* Empreende/-300: fundos claros */
+    --texto-corpo: #262930;
+    /* AA: texto azul sobre o azul-claro #BEDDFF. #1158D4 dá 4,4:1 e #327CFE dá 2,8:1; #0745B2 dá 6,0:1. */
+    --aa-emp-texto-claro: #0745B2;
+    --marinho: #001B4D;
+
+    --secao-py: 64px;
+    --container-largo: 1116px;
+
+    /* Submenu do programa (packages/ui). Texto medido no Figma (#0745B2); AA: #1158D4 daria 4,4:1 sobre #BEDDFF. */
+    --hf-submenu-fundo: var(--emp-n200);
+    --hf-submenu-texto: #0745B2;
+    --hf-submenu-texto-hover: var(--emp-100);
+}
+
+/* Submenu: logo "sampa empreende" com 147 × 9 px; 24 px até o 1º link. */
+.submenu__logo img { height: 9.254px; }
+.submenu__logo { padding-right: 12px; }
+/* Figma: links em duas linhas (4 + 3), com o logo alinhado à 1ª linha. */
+@media (min-width: 1024px) {
+    .submenu__logo { align-self: flex-start; height: var(--hf-submenu-h); }
+    .submenu__list { max-width: 800px; }
+}
+/* Âncoras: a folga abaixo do topo fixo (cabeçalho + submenu) fica em packages/ui (header-footer.css). */
+
+/* ---------- Tipografia ---------- */
+.h-display { font-size: var(--fs-display); font-weight: 600; line-height: 1; margin: 0; }
+.h-secao { font-size: var(--fs-h2); font-weight: 600; line-height: 1.1; color: var(--emp-100); margin: 0; }
+.h-card { font-size: var(--fs-h5); font-weight: 700; line-height: 1.2; color: var(--emp-100); margin: 0; }
+.texto-1 { font-size: var(--fs-body1); line-height: 1.25; margin: 0; }
+.texto-2 { font-size: var(--fs-body2); line-height: 1.25; margin: 0; }
+.quebras { white-space: pre-line; }
+.centro { text-align: center; }
+.paragrafos { display: flex; flex-direction: column; gap: 25px; }
+.paragrafos p { margin: 0; }
+
+/* ---------- Seções ---------- */
+.secao { padding-block: var(--secao-py); }
+.secao--clara { background: var(--emp-n300); }
+.cabecalho-centro { display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
+
+/* ---------- Etiqueta (tag) ---------- */
+.etiqueta {
+    display: inline-flex; align-items: center; align-self: flex-start;
+    min-height: 21px; padding: 0 16px; border-radius: var(--radius-tag);
+    font-size: var(--fs-tag); font-weight: 700; line-height: 1; text-transform: uppercase; white-space: nowrap;
+}
+.etiqueta--solida { background: var(--emp-001); color: var(--branco); }
+/* Figma "Tags": fundo #BEDDFF, borda 0,5 px #1158D4, 22 px de altura. */
+.etiqueta--clara { min-height: 22px; background: var(--emp-n200); color: var(--aa-emp-texto-claro); box-shadow: inset 0 0 0 0.5px var(--emp-001); }
+.cabecalho-centro .etiqueta { align-self: center; }
+
+/* ---------- Botões ---------- */
+.botao {
+    display: inline-flex; align-items: center; justify-content: center; align-self: flex-start;
+    min-height: 44px; padding: 14px 24px; border-radius: var(--radius-btn);
+    font-size: var(--fs-botao); font-weight: 600; line-height: 1; text-align: center; text-decoration: none;
+    background: var(--emp-001); color: var(--branco); border: 0;
+    transition: background-color .15s ease, color .15s ease;
+}
+.botao[href]:hover { background: var(--emp-100); }
+.botao:not([href]) { cursor: default; }
+.botao--escuro { background: var(--emp-150); }
+.botao--escuro[href]:hover { background: var(--emp-200); }
+.botao--largo { align-self: stretch; width: 100%; }
+.card-foto .botao, .card-foto__email { padding-inline: 16px; white-space: nowrap; }
+/* E-mail nos cartões: mesma caixa escura do Figma ("Botão (Empreende)" #05245C), mas é só texto, sem link. */
+.card-foto__email { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 0; border-radius: var(--radius-btn); background: var(--emp-150); font-size: var(--fs-botao); font-weight: 600; line-height: 1; } /* Figma: "Confira os pontos de atendimento" numa linha só */
+.botao--contorno { background: var(--branco); color: var(--emp-001); box-shadow: inset 0 0 0 1px var(--emp-001); }
+.botao--contorno[href]:hover { background: var(--emp-n200); color: var(--emp-100); }
+
+/* ---------- Breadcrumb ---------- */
+.breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; font-size: var(--fs-caption); line-height: 1.25; }
+.breadcrumb li { display: inline-flex; align-items: center; }
+.breadcrumb li + li::before { content: "/"; font-weight: 500; padding-inline: 8px; }
+.breadcrumb a { color: inherit; text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb [aria-current] { font-weight: 700; }
+
+/* ---------- Hero (azul-marinho com faixas diagonais) ---------- */
+.hero { position: relative; overflow: hidden; color: var(--branco); background: var(--emp-200); }
+.hero__fundo { position: absolute; inset: 0; z-index: 0; }
+.hero__fundo img { width: 100%; height: 100%; object-fit: cover; }
+.hero__inner { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 40px; }
+.hero__textos { display: flex; flex-direction: column; gap: 48px; }
+.hero__conteudo { display: flex; flex-direction: column; gap: 16px; }
+.hero__lado { flex: 0 0 auto; display: flex; }
+/* 72 px de respiro, selo alinhado embaixo (igual ao Sampa Tech). */
+.hero--programa .hero__inner { padding-block: 72px; align-items: flex-end; }
+.hero--programa .hero__textos { width: 543px; max-width: 100%; }
+/* Figma: o título "Sampa Empreende" (547 px) passa um pouco da coluna de texto e fica numa linha só. */
+@media (min-width: 1024px) {
+    .hero--programa .h-display { white-space: nowrap; }
+}
+
+/* Selo ADE SAMPA + Prefeitura (pílula) */
+.selo {
+    display: inline-flex; align-items: center; gap: 22.6px; margin: 0;
+    padding: 16px 40px; border-radius: 55px; background: var(--emp-100);
+}
+.selo img:first-child { width: 137px; height: auto; }
+.selo img:last-child { width: 166px; height: auto; }
+
+/* ==========================================================================
+   Página Sampa Empreende
+   ========================================================================== */
+/* Lista com check (Figma "Group 155": círculo #1158D4 de 17,7 × 17 px). */
+.lista-check { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 4px 0; list-style: none; }
+.lista-check li { display: flex; align-items: center; gap: 11.6px; font-size: var(--fs-body2); line-height: 1.25; color: var(--texto-corpo); }
+.lista-check img { flex: 0 0 17.735px; width: 17.735px; height: 17px; }
+.erro-404 .container { display: flex; }
+
+/* Faixa azul (Figma 412:33950): 64 px de respiro, 24 px entre os itens, borda azul em cima. */
+.faixa { padding-block: var(--secao-py); color: var(--branco); }
+.faixa--media { background: var(--emp-100); border-top: 1px solid var(--emp-001); }
+.faixa--escura { background: var(--emp-200); }
+#cursos .h-secao { line-height: 1.2; } /* Figma: "Cursos" com 47 px de altura ("Finanças" usa 1,1) */
+.faixa__texto strong { font-weight: 700; }
+.faixa__inner { display: flex; flex-direction: column; gap: 24px; }
+.faixa .h-secao { color: var(--branco); }
+.faixa__texto { max-width: 544px; }
+.faixa__linha { width: 100%; height: 1px; margin: 0; border: 0; background: rgba(207, 230, 255, 0.2); }
+
+/* Atendimento ao empreendedor (Figma 412:24417) */
+.atendimento__inner { display: flex; flex-direction: column; align-items: center; gap: 40px; }
+.atendimento__cabecalho { gap: 16px; }
+.atendimento__cabecalho .texto-1 { max-width: 934px; color: var(--texto-corpo); }
+.atendimento__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.card-foto { display: flex; flex-direction: column; border-radius: var(--radius-md); overflow: hidden; background: var(--emp-100); }
+.card-foto__imagem { display: block; width: 100%; height: 172px; object-fit: cover; }
+.card-foto__corpo { display: flex; flex: 1 1 auto; flex-direction: column; gap: 28px; padding: 24px; color: var(--branco); }
+.card-foto__textos { display: flex; flex: 1 1 auto; flex-direction: column; gap: 19px; text-align: center; } /* Figma: linha em branco de 16 px entre título e texto */
+.card-foto .h-card { color: var(--branco); }
+.aviso {
+    width: 100%; margin: -16px 0 0; padding: 24px 40px; border-radius: var(--radius-md); /* Figma: 24 px entre cartões e aviso */
+    background: var(--emp-n200); color: var(--emp-100); text-align: center; font-size: var(--fs-body2); line-height: 1.25;
+}
+.aviso strong { margin-right: 4px; color: var(--aa-emp-texto-claro); }
+
+/* Duas colunas: textos de 508 px à esquerda e cartão ou foto à direita (Orientação, Linhas de crédito, Consultoria). */
+.secao--azulada { background: var(--emp-n300); border-block: 1px solid var(--emp-n200); }
+.orientacao { padding-block: 78px; } /* Figma 412:24432: cartão de 480 px centralizado numa faixa de 638 px */
+.colunas__inner { display: flex; justify-content: space-between; align-items: center; gap: 40px; }
+.colunas__textos { display: flex; flex-direction: column; gap: 32px; width: 508px; max-width: 100%; }
+.colunas__cabecalho { display: flex; flex-direction: column; gap: 16px; }
+.colunas__cabecalho .texto-1 { color: var(--texto-corpo); }
+.colunas__cabecalho strong { font-weight: 700; }
+
+/* Linhas de crédito (Figma 412:24610): foto de 542 × 397 px alinhada ao topo. */
+.credito .colunas__inner { align-items: flex-start; }
+.foto-lateral { flex: 0 0 auto; width: 542px; max-width: 100%; margin: 0; }
+.foto-lateral img { display: block; width: 100%; height: auto; aspect-ratio: 542 / 397; object-fit: cover; border: 1px solid var(--emp-n200); border-radius: var(--radius-lg); }
+
+/* Cartão branco com itens de ícone + título + texto, separados por linhas (Figma 412:24439). */
+.lista-icones {
+    display: flex; flex-direction: column; width: 543px; max-width: 100%; margin: 0; padding: 40px; list-style: none;
+    background: var(--branco); border: 1px solid var(--emp-n200); border-radius: var(--radius-md); color: var(--texto-corpo);
+}
+.lista-icones__item { display: flex; flex-direction: column; gap: 16px; }
+.lista-icones__item + .lista-icones__item { margin-top: 26px; padding-top: 26px; border-top: 1px solid var(--emp-n200); } /* Figma: 16 + 10 px de cada lado da linha */
+.lista-icones__item:last-child { gap: 12px; }
+.lista-icones__titulo { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-h5); font-weight: 700; line-height: 1.2; }
+.lista-icones__titulo img { flex: 0 0 30px; width: 30px; height: 30px; }
+/* Variante só com títulos e ícones de 40 px, fundo azul-claro (Consultoria, Figma 412:24657). */
+.lista-icones--simples { width: 542px; background: var(--emp-n300); }
+.lista-icones--simples .lista-icones__item + .lista-icones__item { margin-top: 26px; padding-top: 25px; }
+.lista-icones--simples .lista-icones__titulo { min-height: 40px; }
+.lista-icones--simples .lista-icones__titulo img { flex-basis: 40px; width: 40px; height: 40px; }
+
+/* Consultoria em gestão financeira (Figma 412:24649): fundo branco com bordas. */
+.consultoria { border-block: 1px solid var(--emp-n200); }
+.consultoria .colunas__textos { width: 507px; }
+.consultoria__texto { max-width: 477px; }
+
+/* Educação financeira (Figma 412:24618): textos de 543 px e cartão azul de 543 px, 24 px entre eles. */
+.educacao .colunas__inner { justify-content: flex-start; gap: 24px; }
+.educacao__textos { width: 543px; max-width: 100%; }
+.educacao__textos .texto-1 { max-width: 460px; }
+.plataformas { display: flex; flex-direction: column; gap: 24px; width: 543px; max-width: 100%; margin: 0; padding: 0; list-style: none; }
+.plataforma {
+    display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 32px 40px;
+    background: var(--emp-100); border: 1px solid var(--emp-n200); border-radius: var(--radius-md); color: var(--branco); text-align: center;
+}
+.plataforma__nome { margin: 0; padding: 8px 16px; border-radius: var(--radius-btn); background: var(--emp-150); font-size: var(--fs-h5); font-weight: 700; line-height: 1.2; }
+.plataforma__corpo { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.plataforma .botao { color: var(--emp-n300); }
+
+/* Situação das inscrições: bolinha (verde = abertas; amarela = em breve) + etiqueta. */
+.status { display: flex; align-items: center; gap: 8px; margin: 0; }
+.status__bolinha { flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%; background: #09BF1E; box-shadow: inset 0 0 0 0.5px #0D961D; }
+.status--amarelo .status__bolinha { background: #EDB500; box-shadow: inset 0 0 0 0.5px #AD8503; }
+
+/* Curso (Figma 412:24469 e 412:24505): foto de 508 px à esquerda, textos de 543 px à direita. */
+.curso { padding-block: 62px; }
+.curso--clara { background: var(--emp-n300); border-block: 1px solid var(--emp-n200); }
+.curso__inner { display: flex; justify-content: space-between; align-items: stretch; gap: 40px; }
+.curso__foto { flex: 0 0 508px; overflow: hidden; border: 1px solid var(--emp-n200); border-radius: var(--radius-lg); }
+.curso__foto picture, .curso__foto img { display: block; width: 100%; height: 100%; }
+.curso__foto img { object-fit: cover; object-position: center; }
+.curso__foto--baixo img { object-position: center bottom; }
+.curso__textos { display: flex; flex-direction: column; gap: 20px; width: 543px; max-width: 100%; }
+.curso__textos .texto-1 { color: var(--texto-corpo); }
+
+/* ==========================================================================
+   Responsividade (o Figma só tem 1440 px)
+   ========================================================================== */
+@media (max-width: 1023px) {
+    :root { --secao-py: 56px; }
+    .hero__inner { flex-direction: column; align-items: stretch; }
+    .hero--programa .hero__inner { padding-block: 48px; min-height: 0; align-items: stretch; }
+    .hero__textos { width: 100% !important; }
+    .atendimento__cards { grid-template-columns: minmax(0, 1fr); max-width: 480px; }
+    .orientacao { padding-block: var(--secao-py); }
+    .colunas__inner, .credito .colunas__inner { flex-direction: column; align-items: stretch; }
+    .colunas__textos, .lista-icones, .foto-lateral, .consultoria .colunas__textos, .educacao__textos, .plataformas { width: 100%; }
+    .lista-icones--simples .lista-icones__titulo { font-size: 18px; }
+    .curso { padding-block: var(--secao-py); }
+    .curso__inner { flex-direction: column; }
+    .curso__foto { flex-basis: auto; max-width: 640px; aspect-ratio: 508 / 376; }
+    .curso__textos { width: 100%; }
+    .selo { align-self: flex-start; }
+    /* Alvos de toque de 44 px no celular/tablet (mesmas regras da Home) */
+    .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; }
+    .breadcrumb li:first-child a { margin-left: -8px; }
+    .breadcrumb li + li::before { padding-inline: 0; }
+    .breadcrumb li > span { padding-inline: 8px; }
+}
+
+@media (max-width: 767px) {
+    .hero__textos { gap: 32px; }
+    .selo { gap: 16px; padding: 12px 24px; }
+    .selo img:first-child { width: 104px; }
+    .selo img:last-child { width: 126px; }
+    .aviso { padding: 20px; }
+    .lista-icones { padding: 24px; }
+    .plataforma { padding: 24px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .botao { transition: none; }
+}

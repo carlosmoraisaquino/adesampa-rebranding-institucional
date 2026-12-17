@@ -1,0 +1,451 @@
+# Testes e deploy dos sites da ADE SAMPA (monorepo Astro).
+#
+# Roda em todo Pull Request, em todo push no main e no homolog e pelo botão "Run workflow" (aba Actions):
+#   1. npm ci (versões exatas do package-lock.json)
+#   2. astro check de todos os sites
+#   3. build de todos os sites (ambiente "teste") — falha se sobrar script/estilo inline
+#   4. testes unitários, identidade do cabeçalho/rodapé, links e assets
+#   5. testes visuais no Chrome headless (referência, Figma, responsividade e acessibilidade),
+#      UM JOB POR SITE, em paralelo (job "visuais"): o tempo total é o do site mais demorado,
+#      e não a soma de todos. Um site novo em sites/ entra sozinho na lista.
+# Os relatórios com as capturas ficam em "Artifacts" no resumo da execução (um por site).
+# Deploy: jobs "planejar" e "deploy" abaixo (só no main e no homolog, depois dos testes):
+#   homolog → ambiente "teste"    → https://adesampa.com.br/homolog/
+#   main    → ambiente "producao" → https://adesampa.com.br/
+
+name: Testes e deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main, homolog]
+  workflow_dispatch:
+    inputs:
+      site:
+        description: 'Site a publicar (nome da pasta em sites/, ex.: home) ou "todos"'
+        required: true
+        default: todos
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  # Em PR, um push novo cancela a execução anterior. No main e no homolog, nunca cancela.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  ADESAMPA_AMBIENTE: teste
+
+jobs:
+  testes:
+    name: Check, build e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      sites: ${{ steps.sites.outputs.lista }}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v5
+
+      - name: Instalar o Node (versão do .nvmrc)
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependências (exatas do package-lock.json)
+        run: npm ci
+
+      - name: Verificar tipos (astro check)
+        run: npm run check
+
+      - name: Build de todos os sites
+        run: npm run build
+
+      - name: Build em ambiente de produção (só confere que funciona)
+        env:
+          ADESAMPA_AMBIENTE: producao
+        run: |
+          for site in sites/*/; do
+            nome=$(basename "$site")
+            echo "::group::$nome (producao)"
+            (cd "$site" && npx astro build --outDir "$RUNNER_TEMP/dist-producao-$nome")
+            echo "::endgroup::"
+          done
+
+      - name: Testes unitários, identidade do cabeçalho/rodapé e links
+        run: |
+          node --test tests/unit/
+          node tests/build/identidade.mjs
+          node tests/build/links.mjs
+
+      - name: Listar os sites (para os testes visuais em paralelo)
+        id: sites
+        run: |
+          lista=$(node -e "const fs=require('fs');console.log(JSON.stringify(fs.readdirSync('sites').filter((n)=>fs.existsSync('sites/'+n+'/package.json'))))")
+          echo "Sites: $lista"
+          echo "lista=$lista" >> "$GITHUB_OUTPUT"
+
+  visuais:
+    name: Testes visuais — ${{ matrix.site }}
+    needs: testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false # um site com falha não interrompe os outros (dá para ver todos os erros de uma vez)
+      matrix:
+        site: ${{ fromJSON(needs.testes.outputs.sites) }}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v5
+
+      - name: Instalar o Node (versão do .nvmrc)
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependências (exatas do package-lock.json)
+        run: npm ci
+
+      - name: Build do site
+        run: npm run build -w sites/${{ matrix.site }}
+
+      # Roda só as baterias deste site (o nome de cada bateria começa com "visual: <site> ").
+      - name: Testes visuais (Chrome headless)
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          ADESAMPA_TESTES_CONTINUAR: '1'
+        run: |
+          npm test -- "visual: ${{ matrix.site }} "
+
+      - name: Guardar relatórios e capturas
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: relatorios-visuais-${{ matrix.site }}
+          path: tests/visual/reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------------------------
+  # DEPLOY (FTPS) — só nas branches main (produção) e homolog (homologação), só depois dos testes,
+  # nunca em Pull Request. Fica DESLIGADO até a variável FTP_SERVER ser cadastrada no GitHub.
+  # Detalhes, segredos e diagnóstico: docs/DEPLOY.md.
+  # ---------------------------------------------------------------------------------------------
+  planejar:
+    name: Planejar o deploy
+    needs: [testes, visuais]
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/homolog') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # consultar o último deploy bem-sucedido
+    outputs:
+      matriz: ${{ steps.plano.outputs.matriz }}
+      quantidade: ${{ steps.plano.outputs.quantidade }}
+    steps:
+      - name: Baixar o código (com histórico, para comparar commits)
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Instalar o Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      # Base da comparação = commit do ÚLTIMO run bem-sucedido deste workflow NA MESMA BRANCH que publicou
+      # pelo menos um site (job "Deploy …" concluído). Assim:
+      #   - se um deploy falhou, as mudanças dele entram no próximo, em vez de se perderem;
+      #   - runs sem envio (deploy ainda desligado, sem FTP_SERVER) não contam: o primeiro deploy de verdade
+      #     publica todos os sites.
+      - name: Achar o último deploy bem-sucedido
+        id: ultimo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          sha=""
+          runs=$(gh api "repos/$REPO/actions/workflows/testes.yml/runs?branch=$BRANCH&status=success&per_page=30" \
+            --jq '.workflow_runs[] | "\(.id) \(.head_sha)"' || true)
+          while read -r id head; do
+            [ -n "$id" ] || continue
+            n=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" \
+              --jq '[.jobs[] | select((.name | startswith("Deploy ")) and .conclusion == "success")] | length' || echo 0)
+            if [ "${n:-0}" -gt 0 ]; then sha="$head"; break; fi
+          done <<< "$runs"
+          echo "Último deploy bem-sucedido em $BRANCH: ${sha:-nenhum (publica todos)}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Decidir quais sites publicar
+        id: plano
+        env:
+          ULTIMO_OK: ${{ steps.ultimo.outputs.sha }}
+          EVENTO: ${{ github.event_name }}
+          SITE_ESCOLHIDO: ${{ inputs.site }}
+          ANTES: ${{ github.event.before }}
+          DEPOIS: ${{ github.sha }}
+          # Branch → ambiente. main = produção (raiz de adesampa.com.br); homolog = homologação (/homolog/).
+          ADESAMPA_AMBIENTE: ${{ github.ref_name == 'main' && 'producao' || 'teste' }}
+          # Vazia = deploy desligado (o plano sai vazio, com aviso). Cadastre em Settings → Variables.
+          FTP_SERVER: ${{ vars.FTP_SERVER }}
+          # Chave separada para a produção (raiz de adesampa.com.br): só publica com DEPLOY_PRODUCAO=true.
+          DEPLOY_PRODUCAO: ${{ vars.DEPLOY_PRODUCAO }}
+        run: node scripts/deploy-plano.mjs
+
+  deploy:
+    name: Deploy ${{ matrix.site.nome }}
+    needs: planejar
+    if: needs.planejar.outputs.quantidade != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      # Um site por vez: várias conexões FTP seguidas podem bloquear o IP na hospedagem.
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON(needs.planejar.outputs.matriz) }}
+    # Ambiente do GitHub (Settings → Environments): "producao" no main, "homolog" no homolog. Segredos e
+    # variáveis cadastrados num ambiente valem só para ele (e têm prioridade sobre os do repositório).
+    environment:
+      name: ${{ github.ref_name == 'main' && 'producao' || 'homolog' }}
+      url: ${{ matrix.site.url }}
+    concurrency:
+      # Nunca cancela um deploy em andamento.
+      group: deploy-${{ github.ref_name }}-${{ matrix.site.nome }}
+      cancel-in-progress: false
+    env:
+      ADESAMPA_AMBIENTE: ${{ github.ref_name == 'main' && 'producao' || 'teste' }}
+      # Nome do servidor FTP para o qual o certificado TLS é válido (nem sempre é ftp.<domínio>: em hospedagem
+      # compartilhada costuma ser o nome do servidor, ex.: webNNNN.provedor.net). Sem valor padrão de propósito.
+      FTP_SERVER: ${{ vars.FTP_SERVER }}
+      SITE: ${{ matrix.site.nome }}
+      PASTA: ${{ matrix.site.pasta }}
+      URL_SITE: ${{ matrix.site.url }}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v5
+
+      - name: Instalar o Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Build do site ${{ matrix.site.nome }}
+        run: npm run build -w "sites/$SITE"
+
+      # Prepara a validação TLS do FTPS (a verificação continua SEMPRE ligada):
+      #   - confere que o certificado vale para o nome em FTP_SERVER;
+      #   - se o servidor envia a cadeia completa, usa só as autoridades do sistema;
+      #   - se envia só o próprio certificado (sem o intermediário, como acontecia na KingHost), o Linux recusa
+      #     ("unable to get local issuer certificate"): o intermediário é baixado do endereço oficial indicado no
+      #     próprio certificado (AIA) e a cadeia é validada contra as autoridades do sistema.
+      - name: Preparar a cadeia do certificado FTPS
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          echo | timeout 30 openssl s_client -connect "$FTP_SERVER:21" -starttls ftp -servername "$FTP_SERVER" -showcerts 2>/dev/null \
+            | awk '/BEGIN CERTIFICATE/,/END CERTIFICATE/' > ftp-enviados.pem || true
+          if ! openssl x509 -in ftp-enviados.pem -out ftp-servidor.pem 2>/dev/null; then
+            echo "::error::Não consegui abrir FTPS (porta 21, AUTH TLS) em '$FTP_SERVER'. Confira a variável FTP_SERVER (docs/DEPLOY.md)."
+            exit 1
+          fi
+          echo "Certificado: $(openssl x509 -in ftp-servidor.pem -noout -subject)"
+          if ! openssl x509 -in ftp-servidor.pem -noout -checkhost "$FTP_SERVER" | grep -q 'does match'; then
+            echo "::error::O certificado do FTP não vale para '$FTP_SERVER' ($(openssl x509 -in ftp-servidor.pem -noout -ext subjectAltName | tr '\n' ' ')). Use em FTP_SERVER um dos nomes listados (docs/DEPLOY.md)."
+            exit 1
+          fi
+          if openssl verify -untrusted ftp-enviados.pem ftp-servidor.pem >/dev/null 2>&1; then
+            echo "Cadeia completa enviada pelo servidor."
+            echo "FTP_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          aia=$(openssl x509 -in ftp-servidor.pem -noout -ext authorityInfoAccess \
+            | grep -oE 'CA Issuers - URI:[^ ]+' | head -1 | sed 's/CA Issuers - URI://' || true)
+          if [ -z "$aia" ]; then
+            echo "::error::O servidor não enviou a cadeia completa e o certificado não indica onde baixar o intermediário (AIA)."
+            exit 1
+          fi
+          echo "Intermediário (AIA): $aia"
+          curl -sSf --max-time 30 -o ftp-intermediario.crt "$aia"
+          openssl x509 -inform DER -in ftp-intermediario.crt -out ftp-intermediario.pem 2>/dev/null \
+            || openssl x509 -in ftp-intermediario.crt -out ftp-intermediario.pem
+          openssl verify -untrusted ftp-intermediario.pem ftp-servidor.pem
+          cat /etc/ssl/certs/ca-certificates.crt ftp-intermediario.pem > ftp-ca.pem
+          echo "FTP_CA_BUNDLE=$RUNNER_TEMP/ftp-ca.pem" >> "$GITHUB_ENV"
+          echo "NODE_EXTRA_CA_CERTS=$RUNNER_TEMP/ftp-intermediario.pem" >> "$GITHUB_ENV"
+
+      # Só publica numa pasta que já tenha o arquivo-marcador .adesampa-site com o nome do site.
+      # Assim, um engano no mapa SITES nunca sobrescreve outro site. (Criar: docs/DEPLOY.md.)
+      # Pasta "." = a própria pasta onde o FTP abre (raiz de adesampa.com.br, site home em produção).
+      - name: Conferir a pasta de destino (marcador .adesampa-site)
+        id: destino
+        env:
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -uo pipefail
+          if [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "::error::Cadastre os segredos FTP_USERNAME e FTP_PASSWORD em Settings → Secrets and variables → Actions (aba Secrets)."
+            exit 1
+          fi
+          case "$PASTA" in ''|/*|*..*) echo "::error::Pasta FTP inválida: '$PASTA'"; exit 1 ;; esac
+          if [ "$PASTA" = "." ]; then rel=""; else rel="$PASTA/"; fi
+          umask 077
+          netrc="$RUNNER_TEMP/netrc"
+          printf 'machine %s login %s password %s\n' "$FTP_SERVER" "$FTP_USERNAME" "$FTP_PASSWORD" > "$netrc"
+          trap 'rm -f "$netrc"' EXIT
+          # ftp://host/pasta/ é RELATIVO à pasta onde o FTP abre.
+          if ! marcador=$(curl -sS --ssl-reqd --cacert "$FTP_CA_BUNDLE" --netrc-file "$netrc" --max-time 60 \
+                "ftp://$FTP_SERVER/${rel}.adesampa-site" 2>"$RUNNER_TEMP/erro"); then
+            erro=$(tr -d '\n' < "$RUNNER_TEMP/erro")
+            echo "::error::Não encontrei o marcador ./${rel}.adesampa-site ($erro). Erro 67/530 = usuário ou senha incorretos (falhas de login podem bloquear o IP por alguns minutos). Erro 78 = arquivo ou pasta inexistente: crie a pasta ./${rel} com o arquivo .adesampa-site contendo só a palavra \"$SITE\" (docs/DEPLOY.md)."
+            exit 1
+          fi
+          marcador=$(printf '%s' "$marcador" | tr -d '\r\n\t ')
+          if [ "$marcador" != "$SITE" ]; then
+            echo "::error::A pasta ./${rel} pertence ao site \"$marcador\", não a \"$SITE\". Deploy cancelado para não sobrescrever outro site."
+            exit 1
+          fi
+          echo "::notice::Pasta ./${rel} confirmada para o site $SITE."
+
+          # Caminho ABSOLUTO da pasta (ex.: /www/homolog/), usado como server-dir no envio.
+          # Motivo: o FTP-Deploy-Action v4.3.5 apaga PASTAS removidas do build usando "/" + server-dir
+          # (ftp-deploy, syncProvider.ts removeFolder). Com "./homolog/" ele tentava "/homolog/…", que não
+          # existe quando o FTP abre numa pasta que não é a raiz (ex.: www/) → erro 550 e deploy travado.
+          # O caminho de www/ é lido da resposta "257" do PWD que o curl envia ao conectar.
+          curl -sS -v --ssl-reqd --cacert "$FTP_CA_BUNDLE" --netrc-file "$netrc" --max-time 60 \
+            --list-only -o /dev/null "ftp://$FTP_SERVER/" 2>"$RUNNER_TEMP/pwd.txt" || true
+          raiz=$(grep -m1 -oE '^< 257 "[^"]*"' "$RUNNER_TEMP/pwd.txt" | sed -E 's/^< 257 "(.*)"$/\1/')
+          rm -f "$RUNNER_TEMP/pwd.txt" # o log do -v tem o login; nunca é exibido
+          case "$raiz" in /*) ;; *) echo "::error::Não consegui ler a pasta inicial do FTP (PWD): '$raiz'"; exit 1 ;; esac
+          case "$raiz" in *..*) echo "::error::Pasta inicial do FTP inválida: '$raiz'"; exit 1 ;; esac
+          destino="${raiz%/}/${rel}"
+          # Confere o caminho EXATO que a ferramenta vai usar para apagar pastas ("/" + destino).
+          if ! curl -sS --ssl-reqd --cacert "$FTP_CA_BUNDLE" --netrc-file "$netrc" --max-time 60 \
+                -Q "CWD /$destino" --list-only -o /dev/null "ftp://$FTP_SERVER/" 2>"$RUNNER_TEMP/erro"; then
+            echo "::error::O servidor não aceitou o caminho /$destino ($(tr -d '\n' < "$RUNNER_TEMP/erro")). Veja docs/DEPLOY.md (pastas apagadas)."
+            exit 1
+          fi
+          echo "::notice::Envio para $destino (caminho completo no servidor)."
+          echo "dir=$destino" >> "$GITHUB_OUTPUT"
+
+      # Hospedagens compartilhadas limitam conexões seguidas do mesmo IP: pausa antes do envio.
+      - name: Pausa antes do envio
+        run: sleep 20
+
+      - name: Enviar por FTPS
+        id: envio1
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ env.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./sites/${{ matrix.site.nome }}/dist/
+          # ABSOLUTO (ex.: /www/homolog/), descoberto no passo "Conferir a pasta de destino": com caminho
+          # relativo, a ferramenta não consegue apagar pastas (erro 550). Ver docs/DEPLOY.md.
+          server-dir: ${{ steps.destino.outputs.dir }}
+          # Arquivos removidos do build também são removidos do servidor (só os que este deploy enviou;
+          # o marcador e as pastas dos outros sites nunca são tocados).
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .adesampa-site
+
+      # Se o servidor recusar a conexão (ex.: "control socket" depois de várias conexões seguidas),
+      # o bloqueio costuma durar alguns minutos: espera cada vez mais antes de tentar de novo.
+      - name: Aguardar antes da segunda tentativa (2 min)
+        if: steps.envio1.outcome == 'failure'
+        run: sleep 120
+
+      - name: Enviar por FTPS (2ª tentativa)
+        id: envio2
+        if: steps.envio1.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ env.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./sites/${{ matrix.site.nome }}/dist/
+          server-dir: ${{ steps.destino.outputs.dir }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .adesampa-site
+
+      - name: Aguardar antes da terceira tentativa (4 min)
+        if: steps.envio2.outcome == 'failure'
+        run: sleep 240
+
+      - name: Enviar por FTPS (3ª tentativa)
+        if: steps.envio2.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ env.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./sites/${{ matrix.site.nome }}/dist/
+          server-dir: ${{ steps.destino.outputs.dir }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .adesampa-site
+
+      - name: Conferir o site publicado
+        run: |
+          set -euo pipefail
+          sleep 5
+          status=$(curl -s --retry 3 --retry-delay 5 -o pagina.html -D cabecalhos.txt -w '%{http_code}' "$URL_SITE")
+          echo "GET $URL_SITE → $status"
+          test "$status" = 200
+          css=$(grep -oE '<link rel="stylesheet" href="[^"]+"' pagina.html | head -1 | sed -E 's/.*href="([^"]+)"/\1/')
+          origem=$(echo "$URL_SITE" | grep -oE '^https?://[^/]+')
+          status_css=$(curl -s -o /dev/null -w '%{http_code}' "$origem$css")
+          echo "CSS $css → $status_css"
+          test "$status_css" = 200
+          grep -q '21.154.061/0001-83' pagina.html || { echo "::error::A página não tem o rodapé (CNPJ)."; exit 1; }
+          status404=$(curl -s -o pagina404.html -w '%{http_code}' "${URL_SITE}esta-pagina-nao-existe/")
+          echo "Página inexistente → $status404"
+          if [ "$status404" != 404 ] || ! grep -q '21.154.061/0001-83' pagina404.html; then
+            echo "::warning::A página 404 do site não foi servida (ErrorDocument do .htaccess)."
+          fi
+          echo "Site no ar com CSS e rodapé."
+
+      - name: Conferir os cabeçalhos de segurança e de cache
+        run: |
+          set -uo pipefail
+          faltando=""
+          for h in content-security-policy strict-transport-security x-content-type-options referrer-policy x-frame-options; do
+            grep -qi "^$h:" cabecalhos.txt || faltando="$faltando $h"
+          done
+          grep -i -E '^(content-security-policy|strict-transport-security|x-content-type-options|referrer-policy|x-frame-options|permissions-policy|cache-control):' cabecalhos.txt || true
+          if [ -n "$faltando" ]; then
+            echo "::warning::Cabeçalhos de segurança AUSENTES no ar:$faltando — o mod_headers pode estar desativado na hospedagem (ver docs/DEPLOY.md)."
+          else
+            echo "::notice::Cabeçalhos de segurança presentes em $URL_SITE."
+          fi
+          css=$(grep -oE '<link rel="stylesheet" href="[^"]+"' pagina.html | head -1 | sed -E 's/.*href="([^"]+)"/\1/')
+          origem=$(echo "$URL_SITE" | grep -oE '^https?://[^/]+')
+          cache=$(curl -sI "$origem$css" | grep -i '^cache-control:' || true)
+          echo "Cache do CSS (/_astro/): ${cache:-ausente}"
+          echo "$cache" | grep -q 'immutable' || echo "::warning::/_astro/ sem cache longo (immutable)."
+          oculto=$(curl -s -o /dev/null -w '%{http_code}' "${URL_SITE}.adesampa-site")
+          echo "Arquivo oculto .adesampa-site → $oculto"
+          [ "$oculto" = 404 ] || [ "$oculto" = 403 ] || echo "::warning::Arquivos ocultos estão acessíveis (.htaccess sem mod_rewrite?)."
+
+      # Pausa entre sites (o próximo da matriz só começa depois desta). 60 s: com 3 sites ou mais em
+      # sequência, 30 s não bastavam e a hospedagem antiga recusava a conexão (23/11/2026, deploy do Teia).
+      - name: Pausa antes do próximo site
+        if: always()
+        run: sleep 60

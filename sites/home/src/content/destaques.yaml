@@ -1,0 +1,7 @@
+- id: vai-tec
+  ordem: 1
+  programa: tech
+  etiqueta: 'Sampa Tech'
+  titulo: 'Aceleração Vai Tec: edital aberto'
+  texto: 'O programa oferece aporte financeiro de R$ 52 mil, mentorias e oficinas. Inscrições abertas até xx de janeiro.'
+  botao: { texto: 'Inscreva-se agora!', link: 'sampa-tech/vaitec/' } # TODO-LINK (caminho relativo à Home: vale em homolog e em produção)

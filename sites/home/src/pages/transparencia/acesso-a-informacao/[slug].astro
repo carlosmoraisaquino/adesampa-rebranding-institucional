@@ -1,0 +1,205 @@
+---
+/*
+ * Modelo das páginas de texto de Transparência > Acesso à informação.
+ * Figma: frame "Exemplo de página de transparência (2)" (689:61904).
+ * Conteúdo: src/content/transparencia/<nome>.md — cada arquivo vira uma página em
+ * /transparencia/acesso-a-informacao/<nome>/. Estilos: bloco "Transparência" em src/styles/site.css.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@adesampa/ui/BaseLayout.astro';
+import { caminho } from '@adesampa/ui/caminhos';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import Botao from '../../../components/Botao.astro';
+import { dataIso, formatarDataExtenso } from '../../../lib/conteudo';
+import { carregarPlanilha } from '../../../lib/planilhas';
+import '../../../styles/site.css';
+
+export const getStaticPaths = (async () => {
+  const paginas = await getCollection('transparencia', (p) => !p.data.rascunho);
+  return paginas.map((pagina) => ({ params: { slug: pagina.id }, props: { pagina } }));
+}) satisfies GetStaticPaths;
+
+interface Props { pagina: CollectionEntry<'transparencia'> }
+const { pagina } = Astro.props;
+const d = pagina.data;
+const { Content } = await render(pagina);
+const planilha = d.planilha ? carregarPlanilha(d.planilha.arquivo) : undefined;
+// Perguntas frequentes (src/content/perguntas-frequentes/): ordem, depois a pergunta (A–Z).
+const perguntas = d.perguntasFrequentes
+  ? await Promise.all(
+      (await getCollection('perguntasFrequentes', (p) => !p.data.rascunho))
+        .sort((a, b) => a.data.ordem - b.data.ordem || a.data.pergunta.localeCompare(b.data.pergunta, 'pt-BR'))
+        .map(async (p) => ({ id: p.id, pergunta: p.data.pergunta, Resposta: (await render(p)).Content })),
+    )
+  : [];
+
+const trilha = [
+  { rotulo: 'Início', href: caminho() },
+  { rotulo: 'Transparência', href: caminho('transparencia/') },
+  { rotulo: 'Acesso à informação', href: caminho('transparencia/acesso-a-informacao/') },
+  { rotulo: d.titulo },
+];
+const dataTexto = formatarDataExtenso(d.data) + (d.hora ? ` — ${d.hora}` : '');
+---
+<BaseLayout titulo={d.titulo} descricao={d.descricao} ativo="transparencia" semIndexacao={d.provisoria}>
+    <section class="hero hero--royal" aria-labelledby="titulo-pagina">
+        <div class="container hero__inner">
+            <Breadcrumb itens={trilha} />
+            <div class="hero__conteudo">
+                <h1 id="titulo-pagina" class="h-display">{d.titulo}</h1>
+            </div>
+        </div>
+    </section>
+    <article class="secao artigo documento" aria-labelledby="titulo-pagina">
+        <div class="container">
+            <div class="artigo__coluna">
+                <header class="artigo__cabecalho">
+                    <div class="artigo__meta">
+                        <time datetime={dataIso(d.data)}>{dataTexto}</time>
+                    </div>
+                    <hr class="divisor artigo__divisor">
+                </header>
+                <div class="artigo__texto documento__texto"><Content /></div>
+                {perguntas.length > 0 && (
+                    <section class="faq" aria-label="Perguntas e respostas">
+                        <div class="faq__acoes">
+                            <label class="planilha__busca">
+                                <span>Buscar nas perguntas</span>
+                                <input type="search" data-faq-busca placeholder="Digite uma palavra…" autocomplete="off" />
+                            </label>
+                            <button type="button" class="faq__alternar" data-faq-alternar aria-pressed="false">Abrir todas</button>
+                        </div>
+                        <p class="planilha__contagem" data-faq-contagem aria-live="polite">{perguntas.length} perguntas</p>
+                        <div class="faq__lista">
+                            {perguntas.map(({ id, pergunta, Resposta }) => (
+                                <details class="faq__item" id={id}>
+                                    <summary class="faq__pergunta">
+                                        <span>{pergunta}</span>
+                                        <span class="faq__icone" aria-hidden="true"></span>
+                                    </summary>
+                                    <div class="faq__resposta artigo__texto documento__texto"><Resposta /></div>
+                                </details>
+                            ))}
+                        </div>
+                        <p class="faq__vazio" data-faq-vazio hidden>Nenhuma pergunta encontrada. Tente outra palavra ou fale com a gente pelo SIC.</p>
+                    </section>
+                )}
+                {d.agenda && (
+                    <section class="agenda" aria-labelledby="titulo-agenda">
+                        <h2 id="titulo-agenda" class="planilha__titulo">{d.agenda.titulo}</h2>
+                        {/* O Google Agenda só carrega no clique (LGPD). Sem JavaScript, fica o link para abrir no Google. */}
+                        <div class="agenda__quadro" data-agenda={d.agenda.embed} data-agenda-titulo={`${d.agenda.titulo} (Google Agenda)`}>
+                            <div class="agenda__aviso">
+                                <p>A agenda é exibida pelo Google Agenda. Ao abri-la aqui, o Google pode registrar dados da sua navegação.</p>
+                                <div class="agenda__botoes">
+                                    <button type="button" class="botao" data-agenda-botao hidden>Ver agenda</button>
+                                    <a class="botao botao--contorno" href={d.agenda.embed} target="_blank" rel="noopener noreferrer">
+                                        Abrir no Google Agenda<span class="sr-only"> (abre em nova aba)</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                )}
+                {planilha && d.planilha && (
+                    <section class="planilha" aria-labelledby="titulo-planilha">
+                        <h2 id="titulo-planilha" class="planilha__titulo">{d.planilha.titulo}</h2>
+                        {d.planilha.atualizadoEm && <p class="planilha__meta">Atualizado em: {d.planilha.atualizadoEm}</p>}
+                        <div class="planilha__acoes">
+                            <label class="planilha__busca">
+                                <span>Buscar na lista</span>
+                                <input type="search" data-planilha-busca placeholder="Fornecedor, objeto, CNPJ, número…" autocomplete="off" />
+                            </label>
+                            <a class="planilha__download" href={planilha.url} download={d.planilha.arquivo}>Baixar a planilha em CSV</a>
+                        </div>
+                        <p class="planilha__contagem" data-planilha-contagem aria-live="polite">{planilha.linhas.length} registros</p>
+                        <div class="planilha__rolagem" tabindex="0" role="region" aria-labelledby="titulo-planilha">
+                            <table class="planilha__tabela">
+                                <thead>
+                                    <tr>{planilha.colunas.map((c) => <th scope="col">{c}</th>)}</tr>
+                                </thead>
+                                <tbody>
+                                    {planilha.linhas.map((l) => <tr>{l.map((v) => <td>{v}</td>)}</tr>)}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                )}
+                {d.botoes.length > 0 && (
+                    <div class="documento__botoes">
+                        {d.botoes.map((b) => <Botao texto={b.texto} link={b.link} />)}
+                    </div>
+                )}
+            </div>
+        </div>
+    </article>
+</BaseLayout>
+
+<script>
+  // Busca na planilha: esconde as linhas que não têm todas as palavras digitadas (sem acento/maiúscula).
+  const normalizar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  document.querySelectorAll<HTMLElement>('.planilha').forEach((secao) => {
+    const busca = secao.querySelector<HTMLInputElement>('[data-planilha-busca]');
+    const contagem = secao.querySelector<HTMLElement>('[data-planilha-contagem]');
+    const linhas = [...secao.querySelectorAll<HTMLTableRowElement>('tbody tr')].map((tr) => ({ tr, texto: normalizar(tr.textContent ?? '') }));
+    busca?.addEventListener('input', () => {
+      const termos = normalizar(busca.value).split(/\s+/).filter(Boolean);
+      let visiveis = 0;
+      for (const { tr, texto } of linhas) {
+        const mostra = termos.every((t) => texto.includes(t));
+        tr.hidden = !mostra;
+        if (mostra) visiveis++;
+      }
+      if (contagem) contagem.textContent = termos.length ? `${visiveis} de ${linhas.length} registros` : `${linhas.length} registros`;
+    });
+  });
+
+  // Perguntas frequentes: busca, "Abrir todas" e abrir a pergunta do link (#nome-do-arquivo).
+  document.querySelectorAll<HTMLElement>('.faq').forEach((faq) => {
+    const itens = [...faq.querySelectorAll<HTMLDetailsElement>('.faq__item')].map((el) => ({ el, texto: normalizar(el.textContent ?? '') }));
+    const busca = faq.querySelector<HTMLInputElement>('[data-faq-busca]');
+    const contagem = faq.querySelector<HTMLElement>('[data-faq-contagem]');
+    const vazio = faq.querySelector<HTMLElement>('[data-faq-vazio]');
+    const alternar = faq.querySelector<HTMLButtonElement>('[data-faq-alternar]');
+    busca?.addEventListener('input', () => {
+      const termos = normalizar(busca.value).split(/\s+/).filter(Boolean);
+      let visiveis = 0;
+      for (const { el, texto } of itens) {
+        const mostra = termos.every((t) => texto.includes(t));
+        el.hidden = !mostra;
+        if (mostra) visiveis++;
+      }
+      if (contagem) contagem.textContent = termos.length ? `${visiveis} de ${itens.length} perguntas` : `${itens.length} perguntas`;
+      if (vazio) vazio.hidden = visiveis > 0;
+    });
+    alternar?.addEventListener('click', () => {
+      const abrir = alternar.getAttribute('aria-pressed') !== 'true';
+      itens.forEach(({ el }) => { el.open = abrir; });
+      alternar.setAttribute('aria-pressed', String(abrir));
+      alternar.textContent = abrir ? 'Fechar todas' : 'Abrir todas';
+    });
+    const abrirDoLink = () => {
+      const alvo = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      if (alvo instanceof HTMLDetailsElement && faq.contains(alvo)) { alvo.open = true; alvo.scrollIntoView({ block: 'start' }); }
+    };
+    abrirDoLink();
+    window.addEventListener('hashchange', abrirDoLink);
+  });
+
+  // Agenda: troca o aviso pelo iframe do Google Agenda quando a pessoa clica em "Ver agenda".
+  document.querySelectorAll<HTMLElement>('[data-agenda]').forEach((quadro) => {
+    const url = quadro.dataset.agenda ?? '';
+    const botao = quadro.querySelector<HTMLButtonElement>('[data-agenda-botao]');
+    if (!/^https:\/\/calendar\.google\.com\/calendar\/embed\?/.test(url) || !botao) return;
+    botao.hidden = false;
+    botao.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = url;
+      frame.title = quadro.dataset.agendaTitulo ?? 'Agenda';
+      frame.className = 'agenda__frame';
+      quadro.replaceChildren(frame);
+      frame.focus();
+    }, { once: true });
+  });
+</script>

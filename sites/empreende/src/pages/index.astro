@@ -1,0 +1,184 @@
+---
+/* Sampa Empreende — Figma: frame "Sampa Empreende" (412:24382). Textos: src/content/paginas/inicio.md. */
+import { getEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '@adesampa/ui/BaseLayout.astro';
+import { caminho } from '@adesampa/ui/caminhos';
+import { ambienteAtual, pagina, resolverDestino } from '@adesampa/ui/institucional';
+import Hero from '../components/Hero.astro';
+import Selo from '../components/Selo.astro';
+import Faixa from '../components/Faixa.astro';
+import Botao from '../components/Botao.astro';
+import Curso from '../components/Curso.astro';
+import Trechos from '../components/Trechos.astro';
+import { resolverLink } from '../lib/conteudo';
+import iconeAtendimento from '../assets/icones/atendimento-personalizado.svg?url';
+import iconeAcompanhamento from '../assets/icones/acompanhamento-periodico.svg?url';
+import iconeVisitas from '../assets/icones/visitas-no-local.svg?url';
+import iconeCfp from '../assets/icones/profissionais-cfp.svg?url';
+import iconeEncontros from '../assets/icones/encontros-mensais.svg?url';
+import iconeGestao from '../assets/icones/gestao-na-pratica.svg?url';
+import iconePlanilhas from '../assets/icones/planilhas.svg?url';
+import fundo from '../assets/fotos/hero-sampa-empreende.jpg';
+import logoEmpreende from '../assets/logos/sampa-empreende-horizontal.svg?url';
+import '../styles/site.css';
+
+const entrada = await getEntry('inicio', 'inicio');
+if (!entrada) throw new Error('Falta src/content/paginas/inicio.md');
+const p = entrada.data;
+const home = resolverDestino(pagina('home'), ambienteAtual());
+/** Ícones dos itens (exportados do Figma). O nome é o que se escreve em inicio.md. */
+const ICONES = {
+  'atendimento-personalizado': iconeAtendimento,
+  'acompanhamento-periodico': iconeAcompanhamento,
+  'visitas-no-local': iconeVisitas,
+  'profissionais-cfp': iconeCfp,
+  'encontros-mensais': iconeEncontros,
+  'gestao-na-pratica': iconeGestao,
+  'planilhas': iconePlanilhas,
+} as const;
+---
+<BaseLayout
+    titulo={p.titulo}
+    descricao={p.descricao}
+    ativo="programas"
+    submenu={{
+        rotulo: 'Sampa Empreende',
+        logo: logoEmpreende,
+        logoLargura: 147,
+        logoAltura: 9,
+        logoLink: caminho(),
+        links: p.submenu.map((item) => ({ rotulo: item.rotulo, link: resolverLink(item.link) })),
+    }}
+>
+    <Hero fundo={fundo} trilha={[{ rotulo: 'Início', href: home }, { rotulo: 'Programas' }, { rotulo: p.hero.titulo }]} classe="hero--programa">
+        <span class="etiqueta etiqueta--solida">{p.hero.etiqueta}</span>
+        <h1 id="titulo-pagina" class="h-display">{p.hero.titulo}</h1>
+        <p class="texto-1 hero__texto">{p.hero.texto}</p>
+        <Selo slot="lado" />
+    </Hero>
+
+    {/* Faixa "Apoio ao empreendedor" (Figma 412:33950) */}
+    <Faixa titulo={p.apoio.titulo} texto={p.apoio.texto} id="apoio" />
+
+    {/* Atendimento ao empreendedor (Figma 412:24417) */}
+    <section class="secao atendimento" id="atendimento" aria-labelledby="titulo-atendimento">
+        <div class="container atendimento__inner">
+            <div class="cabecalho-centro atendimento__cabecalho">
+                <span class="etiqueta etiqueta--clara">{p.atendimento.etiqueta}</span>
+                <h2 id="titulo-atendimento" class="h-secao">{p.atendimento.titulo}</h2>
+                <p class="texto-1">{p.atendimento.texto}</p>
+            </div>
+            <ul class="atendimento__cards">
+                {p.atendimento.cards.map((card) => (
+                    <li class="card-foto">
+                        <Picture src={card.imagem} alt={card.imagemAlt} class="card-foto__imagem" formats={['avif', 'webp']} fallbackFormat="jpg" widths={[354, 708]} sizes="(max-width: 767px) 100vw, 354px" />
+                        <div class="card-foto__corpo">
+                            <div class="card-foto__textos">
+                                <h3 class="h-card">{card.titulo}</h3>
+                                <p class="texto-2">{card.texto}</p>
+                            </div>
+                            {card.botao ? <Botao texto={card.botao.texto} link={card.botao.link} largo /> : <p class="card-foto__email">{card.email}</p>}
+                        </div>
+                    </li>
+                ))}
+            </ul>
+            <p class="aviso"><strong>{p.atendimento.aviso.destaque}</strong> {p.atendimento.aviso.texto}</p>
+        </div>
+    </section>
+
+    {/* Orientação empresarial (Figma 412:24432) */}
+    <section class="secao secao--azulada orientacao" id="orientacao" aria-labelledby="titulo-orientacao">
+        <div class="container colunas__inner">
+            <div class="colunas__textos">
+                <div class="colunas__cabecalho">
+                    <span class="etiqueta etiqueta--clara">{p.orientacao.etiqueta}</span>
+                    <h2 id="titulo-orientacao" class="h-secao">{p.orientacao.titulo}</h2>
+                    <p class="texto-1"><Trechos texto={p.orientacao.texto} /></p>
+                </div>
+                <Botao texto={p.orientacao.botao.texto} link={p.orientacao.botao.link} />
+            </div>
+            <ul class="lista-icones">
+                {p.orientacao.itens.map((item) => (
+                    <li class="lista-icones__item">
+                        <h3 class="lista-icones__titulo">
+                            <img src={ICONES[item.icone]} alt="" width="30" height="30">
+                            {item.titulo}
+                        </h3>
+                        <p class="texto-2">{item.texto}</p>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </section>
+
+    {/* Cursos: faixa (Figma 412:33878) + um bloco por curso (412:24469, 412:24505) */}
+    <Faixa titulo={p.cursosFaixa.titulo} texto={p.cursosFaixa.texto} id="cursos" variante="escura" />
+    {p.cursos.map((curso, i) => <Curso {...curso} clara={i % 2 === 1} />)}
+
+    {/* Finanças: faixa (Figma 412:24541; os logos dos parceiros estão ocultos no Figma) */}
+    <Faixa titulo={p.financasFaixa.titulo} texto={p.financasFaixa.texto} id="financas" variante="escura" />
+
+    {/* Linhas de crédito (Figma 412:24610) */}
+    <section class="secao secao--azulada credito" id="credito" aria-labelledby="titulo-credito">
+        <div class="container colunas__inner">
+            <div class="colunas__textos">
+                <div class="colunas__cabecalho">
+                    <span class="etiqueta etiqueta--clara">{p.credito.etiqueta}</span>
+                    <h2 id="titulo-credito" class="h-secao">{p.credito.titulo}</h2>
+                    <p class="texto-1"><Trechos texto={p.credito.texto} /></p>
+                </div>
+                <Botao texto={p.credito.botao.texto} link={p.credito.botao.link} />
+            </div>
+            <figure class="foto-lateral">
+                <Picture src={p.credito.imagem} alt={p.credito.imagemAlt} formats={['avif', 'webp']} fallbackFormat="jpg" widths={[542, 1084]} sizes="(max-width: 1023px) 100vw, 542px" />
+            </figure>
+        </div>
+    </section>
+
+    {/* Consultoria em gestão financeira (Figma 412:24649) */}
+    <section class="secao consultoria" id="consultoria" aria-labelledby="titulo-consultoria">
+        <div class="container colunas__inner">
+            <div class="colunas__textos">
+                <div class="colunas__cabecalho">
+                    <span class="etiqueta etiqueta--clara">{p.consultoria.etiqueta}</span>
+                    <h2 id="titulo-consultoria" class="h-secao quebras">{p.consultoria.titulo}</h2>
+                    <p class="texto-1 consultoria__texto"><Trechos texto={p.consultoria.texto} /></p>
+                </div>
+                <Botao texto={p.consultoria.botao.texto} link={p.consultoria.botao.link} />
+            </div>
+            <ul class="lista-icones lista-icones--simples">
+                {p.consultoria.itens.map((item) => (
+                    <li class="lista-icones__item">
+                        <p class="lista-icones__titulo">
+                            <img src={ICONES[item.icone]} alt="" width="40" height="40">
+                            {item.titulo}
+                        </p>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </section>
+
+    {/* Educação financeira (Figma 412:24618) */}
+    <section class="secao secao--azulada educacao" id="educacao-financeira" aria-labelledby="titulo-educacao">
+        <div class="container colunas__inner">
+            <div class="colunas__cabecalho educacao__textos">
+                <span class="etiqueta etiqueta--clara">{p.educacao.etiqueta}</span>
+                <h2 id="titulo-educacao" class="h-secao">{p.educacao.titulo}</h2>
+                <p class="texto-1"><Trechos texto={p.educacao.texto} /></p>
+            </div>
+            <ul class="plataformas">
+                {p.educacao.plataformas.map((plat) => (
+                    <li class="plataforma">
+                        <h3 class="plataforma__nome">{plat.nome}</h3>
+                        <div class="plataforma__corpo">
+                            <p class="texto-2">{plat.texto}</p>
+                            <Botao texto={plat.botao.texto} link={plat.botao.link} largo />
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </section>
+</BaseLayout>

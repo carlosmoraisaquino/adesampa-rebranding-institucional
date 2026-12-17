@@ -1,0 +1,16 @@
+---
+/* Botão-link (Figma: "Botão (Empreende)"). Link vazio = pendente (aparece, mas não navega). */
+import { attrs } from '../lib/conteudo';
+
+interface Props {
+  texto: string;
+  link: string;
+  /** primario = azul #1158D4; escuro = azul-marinho #05245C (botões de e-mail nos cartões); contorno = branco. */
+  variante?: 'primario' | 'escuro' | 'contorno';
+  /** true = ocupa toda a largura disponível. */
+  largo?: boolean;
+}
+
+const { texto, link, variante = 'primario', largo = false } = Astro.props;
+---
+<a class:list={['botao', { 'botao--escuro': variante === 'escuro', 'botao--contorno': variante === 'contorno', 'botao--largo': largo }]} {...attrs(link)}>{texto}</a>

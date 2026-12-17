@@ -1,0 +1,10 @@
+---
+/* Texto com **negrito** e *itálico* escritos no conteúdo (ver trechos() em lib/conteudo.ts). */
+import { trechos } from '../lib/conteudo';
+
+interface Props {
+  texto: string;
+}
+const { texto } = Astro.props;
+---
+{trechos(texto).map((t) => (t.estilo === 'negrito' ? <strong>{t.texto}</strong> : t.estilo === 'italico' ? <em>{t.texto}</em> : t.texto))}

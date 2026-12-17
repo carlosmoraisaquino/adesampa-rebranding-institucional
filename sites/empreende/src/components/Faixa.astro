@@ -1,0 +1,25 @@
+---
+/*
+ * Faixa azul com título, texto e linha fina embaixo (Figma: "Apoio ao empreendedor" 412:33950,
+ * "Cursos" 412:33878 e "Finanças" 412:24541). O que vier no slot entra abaixo da linha (ex.: logos).
+ * No texto, **asteriscos duplos** = negrito.
+ * variante "media" = #042F80 com borda azul em cima (Apoio); "escura" = #001B4D (Cursos, Finanças).
+ */
+import Trechos from './Trechos.astro';
+
+interface Props {
+  titulo: string;
+  texto: string;
+  id: string;
+  variante?: 'media' | 'escura';
+}
+const { titulo, texto, id, variante = 'media' } = Astro.props;
+---
+<section class:list={['faixa', `faixa--${variante}`]} id={id} aria-labelledby={`titulo-${id}`}>
+    <div class="container faixa__inner">
+        <h2 id={`titulo-${id}`} class="h-secao">{titulo}</h2>
+        <p class="texto-1 faixa__texto"><Trechos texto={texto} /></p>
+        <hr class="faixa__linha">
+        <slot />
+    </div>
+</section>

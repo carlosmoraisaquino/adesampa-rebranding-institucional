@@ -1,0 +1,23 @@
+{
+  "_comentario": "Geometria do Figma (arquivo r1NdYceMw9ocdyDDrVQUGW, frame 412:24382) a 1440 px, extraída pela API em 07/12/2026; referência exportada do Figma no mesmo dia. y = topo da seção na página (cabeçalho 0–69, submenu de 2 linhas 69–149). Topo e faixa Apoio estão juntos no Frame 294 (149–867); a divisa (y 596) foi medida na própria imagem.",
+  "paginas": [
+    {
+      "nome": "sampa-empreende", "url": "", "referencia": "sampa-empreende-1440.png", "frame": "412:24382",
+      "secoes": [
+        { "nome": "submenu", "seletor": ".submenu", "y": 69, "altura": 80 },
+        { "nome": "hero", "seletor": "main > section.hero", "y": 149, "altura": 447 },
+        { "nome": "apoio", "seletor": "#apoio", "y": 596, "altura": 271 },
+        { "nome": "atendimento", "seletor": "#atendimento", "y": 867, "altura": 823 },
+        { "nome": "orientacao", "seletor": "#orientacao", "y": 1690, "altura": 638 },
+        { "nome": "cursos", "seletor": "#cursos", "y": 2328, "altura": 274 },
+        { "nome": "curso-fabrica", "seletor": "#curso-fabrica", "y": 2602, "altura": 500 },
+        { "nome": "curso-gestao", "seletor": "#curso-gestao", "y": 3102, "altura": 527 },
+        { "nome": "financas", "seletor": "#financas", "y": 3629, "altura": 295 },
+        { "nome": "credito", "seletor": "#credito", "y": 3924, "altura": 525 },
+        { "nome": "consultoria", "seletor": "#consultoria", "y": 4449, "altura": 528 },
+        { "nome": "educacao", "seletor": "#educacao-financeira", "y": 4977, "altura": 364 },
+        { "nome": "rodape", "seletor": ".site-footer", "y": 5341, "altura": 679 }
+      ]
+    }
+  ]
+}

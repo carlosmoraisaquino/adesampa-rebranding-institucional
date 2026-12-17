@@ -1,0 +1,39 @@
+---
+/*
+ * Transparência (página principal da área). Figma: frame "Transparência" (689:58711).
+ * Textos: src/content/transparencia/transparencia.md.
+ * Mesmo modelo da Participação social e do Acesso à informação (topo + grade de cards).
+ * Estilos: bloco "Grade de cards (Participação social)" em src/styles/site.css.
+ */
+import { getEntry } from 'astro:content';
+import BaseLayout from '@adesampa/ui/BaseLayout.astro';
+import { caminho } from '@adesampa/ui/caminhos';
+import Hero from '../../components/Hero.astro';
+import Botao from '../../components/Botao.astro';
+import '../../styles/site.css';
+
+const entrada = await getEntry('paginaTransparencia', 'transparencia');
+if (!entrada) throw new Error('Falta src/content/transparencia/transparencia.md');
+const p = entrada.data;
+
+const trilha = [
+  { rotulo: 'Início', href: caminho() },
+  { rotulo: p.hero.titulo },
+];
+---
+<BaseLayout titulo={p.titulo} descricao={p.descricao} ativo="transparencia">
+    <Hero trilha={trilha} etiqueta={p.hero.etiqueta} titulo={p.hero.titulo} texto={p.hero.texto} />
+    <section class="secao" aria-label="Assuntos">
+        <div class="container">
+            <ul class="grade-cards">
+                {p.cards.map((c) => (
+                    <li class="card-link">
+                        <h2 class="h-card">{c.titulo}</h2>
+                        <p class="texto-2 card-link__texto">{c.texto}</p>
+                        <Botao texto={c.botao.texto} link={c.botao.link} largo rotuloAcessivel={c.titulo} />
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </section>
+</BaseLayout>

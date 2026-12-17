@@ -1,0 +1,10 @@
+teia:
+  nome: 'Teia'
+microcredito:
+  nome: 'Microcrédito'
+produtos-financeiros:
+  nome: 'Produtos financeiros'
+cursos:
+  nome: 'Cursos'
+editais:
+  nome: 'Editais'

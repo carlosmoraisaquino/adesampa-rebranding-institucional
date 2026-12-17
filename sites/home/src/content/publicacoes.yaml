@@ -1,0 +1,63 @@
+- id: news-7
+  tipo: revista
+  ordem: 1
+  titulo: '7ª edição'
+  capa: ../assets/publicacoes/ade-sampa-news-7.png
+  capaAlt: 'Capa da revista ADE SAMPA News nº 7: Empreendedorismo — diversidade, inovação e políticas públicas que impulsionam quem faz acontecer.'
+  arquivo: 'https://heyzine.com/flip-book/d2bf519cd9.html'
+- id: news-6
+  tipo: revista
+  ordem: 2
+  titulo: '6ª edição'
+  capa: ../assets/publicacoes/ade-sampa-news-6.png
+  capaAlt: 'Capa da revista ADE SAMPA News nº 6: Cadeias produtivas — São Paulo e os novos caminhos da economia sustentável.'
+  arquivo: 'https://heyzine.com/flip-book/8a719f7f7f.html'
+- id: news-5
+  tipo: revista
+  ordem: 3
+  titulo: '5ª edição'
+  capa: ../assets/publicacoes/ade-sampa-news-5.png
+  capaAlt: 'Capa da revista ADE SAMPA News nº 5: COP30 e sustentabilidade — economia verde impulsiona negócios e fortalece a inclusão social.'
+  arquivo: 'https://heyzine.com/flip-book/a23c67d529.html'
+- id: news-4
+  tipo: revista
+  ordem: 4
+  titulo: '4ª edição'
+  capa: ../assets/publicacoes/ade-sampa-news-4.png
+  capaAlt: 'Capa da revista ADE SAMPA News nº 4: Mulheres criam oportunidades e lideram empreendedorismo para o futuro.'
+  arquivo: 'https://heyzine.com/flip-book/9384e28fdb.html'
+- id: news-3
+  tipo: revista
+  ordem: 5
+  titulo: '3ª edição'
+  capa: ../assets/publicacoes/ade-sampa-news-3.png
+  capaAlt: 'Capa da revista ADE SAMPA News nº 3.'
+  arquivo: 'https://heyzine.com/flip-book/a6b600249e.html'
+- id: news-2
+  tipo: revista
+  ordem: 6
+  titulo: '2ª edição'
+  capa: ../assets/publicacoes/ade-sampa-news-2.png
+  capaAlt: 'Capa da revista ADE SAMPA News nº 2.'
+  arquivo: 'https://heyzine.com/flip-book/103edf9257.html'
+- id: news-1
+  tipo: revista
+  ordem: 7
+  titulo: '1ª edição'
+  capa: ../assets/publicacoes/ade-sampa-news-1.png
+  capaAlt: 'Capa da revista ADE SAMPA News nº 1.'
+  arquivo: 'https://heyzine.com/flip-book/3e9103c527.html'
+- id: cartilha-vitalidade
+  tipo: cartilha
+  ordem: 1
+  titulo: 'Cartilha Vitalidade+'
+  capa: ../assets/publicacoes/cartilha-vitalidade.png
+  capaAlt: 'Capa da Cartilha Vitalidade+ São Paulo: maturidade que impulsiona negócios.'
+  arquivo: 'https://heyzine.com/flip-book/cdacc7dffa.html'
+- id: cartilha-ambulante
+  tipo: cartilha
+  ordem: 2
+  titulo: 'Cartilha do Ambulante'
+  capa: ../assets/publicacoes/cartilha-ambulante.png
+  capaAlt: 'Capa da Cartilha do Ambulante, com um vendedor de espetinhos na rua.'
+  arquivo: 'https://heyzine.com/flip-book/46f592b7e5.html'

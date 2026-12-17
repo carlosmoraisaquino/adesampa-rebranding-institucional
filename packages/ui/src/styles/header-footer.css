@@ -1,0 +1,411 @@
+/* ORIGEM: adesampa-header-footer/assets/css/header-footer.css (extraído do TEIA).
+   Mudanças em relação à referência (ver docs/HEADER_FOOTER.md, "Correções"):
+   - caminhos da fonte (nova estrutura de pastas);
+   - C-1: ":is(...) a { color: inherit }" virou ":where(...)". Com :is, a regra vencia
+     .site-header__cta (texto branco), .site-header__link (#262930) e .site-footer__link
+     (60%, decisão D-12 de contraste), que herdavam a cor da página. Agora vale o Figma/TEIA;
+   - C-2: .site-header define a própria cor de texto (o botão "Menu" não depende mais da página);
+   - C-3: abaixo de 1024 px, links do rodapé com alvo de toque de 44 × 44 px (eram 32 px de altura).
+   Se mudar algo aqui, os 7 sites mudam juntos. */
+
+/* ==========================================================================
+   ADE SAMPA — Cabeçalho, submenu e rodapé institucionais (componentes reutilizáveis)
+   Extraído do projeto TEIA. Os estilos ficam restritos a .site-header, .submenu e
+   .site-footer para não interferir no restante do site que os recebe.
+   ========================================================================== */
+
+/* ---------- Fonte Geist (SIL OFL 1.1, hospedada localmente) ---------- */
+@font-face {
+    font-family: "Geist";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("../../assets/fonts/geist-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Geist";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("../../assets/fonts/geist-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Tokens ---------- */
+:root {
+    --hf-branco: #FFFFFF;
+    --hf-preto-001: #262930;
+    --hf-preto-200: #D2D3D6;
+
+    /* Submenu (cores do programa — troque para a identidade do subdomínio) */
+    --hf-submenu-fundo: #E3E6E9;
+    --hf-submenu-texto: #3A3E4A;
+    --hf-submenu-texto-hover: #14171F;
+
+    /* Institucional ADE SAMPA */
+    --hf-empreende-001: #1158D4;
+    --hf-empreende-100: #042F80;
+    --hf-empreende-200: #001B4D;
+    --hf-empreende-n200-40: rgba(207, 230, 255, 0.4);
+    /* Links do rodapé: 60% (em vez de 40% do Figma) para atingir contraste WCAG AA. */
+    --hf-rodape-link: rgba(207, 230, 255, 0.6);
+    --hf-tech-001: #00B1E2;
+    --hf-games-001: #9B32E0;
+    --hf-verde-001: #52AF27;
+    --hf-criativa-001: #FB5F1C;
+
+    --hf-font: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --hf-fs-nav: 14px;
+    --hf-fs-caption: 12px;
+    --hf-ls-nav: -0.02em;
+
+    --hf-container: 1110px;
+    --hf-container-max: 1116px;
+    --hf-gutter: 24px;
+    --hf-header-h: 68px;
+    --hf-submenu-h: 40px;
+    --hf-radius-btn: 4px;
+    --hf-radius-sm: 6px;
+    --hf-focus: #1158D4;
+}
+
+/* ---------- Reset local (só dentro dos componentes) ---------- */
+.site-header, .site-header *, .site-header *::before, .site-header *::after,
+.submenu, .submenu *, .submenu *::before, .submenu *::after,
+.site-footer, .site-footer *, .site-footer *::before, .site-footer *::after { box-sizing: border-box; }
+.site-header, .submenu, .site-footer {
+    font-family: var(--hf-font);
+    line-height: 1.25;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+:is(.site-header, .submenu, .site-footer) :is(p, ul, ol) { margin: 0; }
+:is(.site-header, .submenu, .site-footer) :is(ul, ol) { padding: 0; list-style: none; }
+:is(.site-header, .submenu, .site-footer) img { display: block; max-width: 100%; }
+:where(.site-header, .submenu, .site-footer) a { color: inherit; text-decoration: none; }
+:is(.site-header, .submenu, .site-footer) a:not([href]) { cursor: default; }
+.site-header button { font: inherit; color: inherit; }
+:is(.site-header, .submenu, .site-footer) :focus-visible { outline: 2px solid var(--hf-focus); outline-offset: 2px; }
+.site-footer :focus-visible { outline-color: var(--hf-branco); }
+
+.hf-container {
+    width: min(var(--hf-container), 100% - 2 * var(--hf-gutter));
+    margin-inline: auto;
+}
+
+/* Link "Pular para o conteúdo" (opcional, ver exemplo.php) */
+.skip-link {
+    position: absolute; left: 16px; top: -100px; z-index: 100;
+    background: #14171F; color: var(--hf-branco); font-family: var(--hf-font);
+    padding: 12px 16px; border-radius: var(--hf-radius-btn); font-weight: 600; text-decoration: none;
+}
+.skip-link:focus { top: 16px; }
+
+/* ==========================================================================
+   Cabeçalho institucional ("menu header")
+   ========================================================================== */
+.site-header {
+    position: relative; z-index: 20;
+    color: var(--hf-preto-001);
+    background: var(--hf-branco);
+    border-bottom: 1px solid var(--hf-empreende-n200-40);
+    padding-inline: 48px;
+}
+.site-header__inner {
+    width: min(var(--hf-container), 100%);
+    margin-inline: auto;
+    height: var(--hf-header-h);
+    display: flex; align-items: center; justify-content: space-between;
+}
+.site-header__logo { display: flex; align-items: center; height: 100%; }
+.site-header__logo img { width: 123px; height: 21.224px; }
+.site-header__nav { display: flex; align-items: center; gap: 32px; height: 100%; }
+.site-header__menu { display: flex; gap: 32px; height: 100%; }
+.site-header__item { display: flex; height: 100%; }
+.site-header__link {
+    display: flex; align-items: center; gap: 4px; height: 100%;
+    font-size: var(--hf-fs-nav); font-weight: 600; line-height: 1; letter-spacing: var(--hf-ls-nav);
+    color: var(--hf-preto-001); white-space: nowrap;
+    border-bottom: 2px solid transparent; border-top: 2px solid transparent;
+}
+.site-header__item.is-active .site-header__link { border-bottom-color: var(--hf-empreende-001); }
+.site-header__link[href]:hover { color: var(--hf-empreende-001); }
+.site-header__arrow { width: 6.95px; height: 3.475px; }
+.site-header__cta {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 112px; height: 42px; padding: 0 24px;
+    border-radius: var(--hf-radius-btn);
+    background: var(--hf-empreende-001); color: var(--hf-branco);
+    font-size: var(--hf-fs-nav); font-weight: 600; line-height: 1; letter-spacing: var(--hf-ls-nav);
+    white-space: nowrap; text-align: center;
+    transition: background-color .15s ease;
+}
+.site-header__cta[href]:hover { background: var(--hf-empreende-100); }
+.site-header__toggle { display: none; }
+
+/* ---------- Menu de projetos (item "Programas") — Figma 656:19254, 1008 × 476 ----------
+   Centralizado sob o header, com a largura do Figma (não ocupa a página toda).
+   Com JS: abre ao passar o mouse e ao clicar (classe .is-open, scripts/menu.ts).
+   Sem JS: abre com :hover / :focus-within. */
+.site-header__trigger { background: none; border-inline: 0; padding-inline: 0; cursor: pointer; }
+.site-header .site-header__trigger { font: 600 var(--hf-fs-nav)/1 var(--hf-font); letter-spacing: var(--hf-ls-nav); }
+.site-header__trigger:hover, .site-header__item:is(.site-header__item--mega, .site-header__item--dropdown).is-open .site-header__trigger { color: var(--hf-empreende-001); }
+.site-header__trigger .site-header__arrow { transition: transform .16s ease-out; }
+.site-header__item:is(.site-header__item--mega, .site-header__item--dropdown).is-open .site-header__arrow { transform: rotate(180deg); }
+.mega {
+    display: none;
+    position: absolute; top: 100%; left: 50%; z-index: 30;
+    transform: translateX(-50%);
+    width: min(1008px, 100% - 48px);
+    grid-template-columns: minmax(0, 713fr) minmax(0, 295fr);
+    background: var(--hf-branco); color: var(--hf-preto-001);
+    border-radius: 0 0 12px 12px; overflow: hidden;
+    /* O Figma não tem sombra; ela separa o menu do conteúdo branco da página (decisão H-09). */
+    box-shadow: 0 16px 32px rgba(20, 23, 31, 0.12);
+    font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 15px; white-space: normal;
+}
+.site-header__item--mega.is-open .mega,
+.no-js .site-header__item--mega:is(:hover, :focus-within) .mega { display: grid; }
+.mega__eixos { display: flex; flex-direction: column; gap: 28px; padding: 24px; }
+.mega__espacos {
+    display: flex; flex-direction: column; gap: 24px; padding: 24px 24px 48px;
+    background: #F4F9FF; border: 1px solid #BEDDFF; border-top: 0; border-radius: 0 0 12px 0;
+}
+.mega__titulo {
+    font-size: 20px; font-weight: 700; line-height: 24px; color: var(--hf-empreende-100);
+    padding-bottom: 28px; border-bottom: 1px solid #BEDDFF;
+}
+.mega__espacos .mega__titulo { margin-bottom: 4px; }
+.mega__eixos-lista { display: flex; gap: 20px; }
+.mega__eixo { display: flex; flex-direction: column; gap: 28px; width: 117px; }
+.mega__programa { display: flex; align-items: center; min-height: 27px; }
+.mega__programa img { height: 28px; width: auto; }
+/* Logo do programa = link para a página dele. Ao passar o mouse (ou focar pelo teclado), cresce 5%,
+   bem de leve. Só nos logos com link: os pendentes ficam parados. */
+.mega__programa-link { display: inline-flex; border-radius: 4px; }
+.mega__programa-link img { transform-origin: left center; transition: transform .18s ease-out; }
+.mega__programa-link[href]:hover img,
+.mega__programa-link[href]:focus-visible img { transform: scale(1.05); }
+.mega__grupo { display: flex; flex-direction: column; gap: 12px; }
+.mega__grupo-titulo { font-size: 16px; font-weight: 700; line-height: 20px; color: #000; }
+/* Título do grupo (Teia, Produtos digitais) = link para a página. Pendente = texto parado. */
+.mega__grupo-link { color: inherit; text-decoration: none; transition: color .16s ease-out; }
+.mega__grupo-link[href]:hover { color: var(--hf-empreende-001); }
+.mega__links { display: flex; flex-direction: column; gap: 12px; }
+.mega__link { display: inline-block; color: var(--hf-preto-001); transition: color .16s ease-out; }
+.mega__link[href]:hover { color: var(--hf-empreende-001); }
+
+/* ---------- Menu suspenso simples (item com submenu, ex.: "Comunicação") — Figma 1117:22696, 195 px ----------
+   Lista centralizada sob o item, texto centralizado e linhas divisórias. Mesmo comportamento do
+   Menu de projetos (scripts/menu.ts); a sombra e os cantos seguem o Menu de projetos (decisão H-13). */
+.site-header__item--dropdown { position: relative; }
+.dropdown {
+    display: none;
+    position: absolute; top: 100%; left: 50%; z-index: 30;
+    transform: translateX(-50%);
+    width: 195px; margin: 0; padding: 0; list-style: none;
+    background: var(--hf-branco);
+    border-radius: 0 0 12px 12px; overflow: hidden;
+    box-shadow: 0 16px 32px rgba(20, 23, 31, 0.12);
+}
+.site-header__item--dropdown.is-open .dropdown,
+.no-js .site-header__item--dropdown:is(:hover, :focus-within) .dropdown { display: block; }
+.dropdown li + li { border-top: 1px solid #DDEEFF; }
+.dropdown__link {
+    display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 16px;
+    font-size: var(--hf-fs-nav); font-weight: 400; line-height: 1.25; text-align: center;
+    color: var(--hf-preto-001); text-decoration: none;
+    transition: color .16s ease-out, background-color .16s ease-out;
+}
+.dropdown__link[href]:hover { color: var(--hf-empreende-001); background: #F4F9FF; }
+
+/* ---------- Topo fixo (só em páginas com submenu) ----------
+   Cabeçalho + submenu presos no topo. Rolando para baixo, o cabeçalho desliza para cima (200 ms) e o
+   submenu fica sozinho no topo; rolando para cima, o cabeçalho volta. --topo-cabecalho e --topo-altura
+   são medidos em scripts/menu.ts. Sem JavaScript, os dois ficam presos no topo, sempre visíveis. */
+.topo-fixo { position: sticky; top: 0; z-index: 40; transition: transform .2s ease-out; }
+.topo-fixo.is-recolhido { transform: translateY(calc(-1 * var(--topo-cabecalho, var(--hf-header-h)))); }
+@media (prefers-reduced-motion: reduce) { .topo-fixo { transition: none; } }
+/* Âncoras (#secao) param abaixo do topo fixo, com 16 px de folga. */
+html:has(.topo-fixo) { scroll-padding-top: calc(var(--topo-altura, 109px) + 16px); }
+
+/* ---------- Submenu do programa (opcional) ---------- */
+.submenu {
+    background: var(--hf-submenu-fundo);
+    padding-inline: 48px;
+}
+.submenu__inner {
+    max-width: var(--hf-container-max);
+    margin-inline: auto;
+    display: flex; align-items: center;
+    min-height: var(--hf-submenu-h);
+}
+.submenu__logo { display: flex; flex: 0 0 auto; align-items: center; align-self: stretch; padding-right: 16px; }
+.submenu__logo img { height: 14.169px; width: auto; }
+.submenu__list { display: flex; flex-wrap: wrap; }
+.submenu__link {
+    display: flex; align-items: center; height: var(--hf-submenu-h); padding: 0 12px;
+    font-size: var(--hf-fs-nav); font-weight: 600; line-height: 1; letter-spacing: var(--hf-ls-nav);
+    color: var(--hf-submenu-texto); white-space: nowrap;
+}
+.submenu__link[href]:hover { color: var(--hf-submenu-texto-hover); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ==========================================================================
+   Rodapé institucional
+   ========================================================================== */
+.site-footer {
+    background: var(--hf-empreende-200); color: var(--hf-branco);
+    padding: 62px 0 88px;
+    display: flex; flex-direction: column; gap: 64px;
+    font-size: var(--hf-fs-caption);
+}
+.site-footer__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; }
+.site-footer__about { display: flex; flex-direction: column; gap: 10px; width: 556px; max-width: 100%; }
+.site-footer__logo img { width: 199.038px; height: 34.344px; }
+.site-footer__social { display: flex; flex-direction: column; gap: 10px; }
+.site-footer__heading { font-weight: 700; line-height: normal; }
+.site-footer__social-list { display: flex; gap: 12px; }
+.social-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: var(--hf-radius-sm);
+    background: var(--hf-empreende-100); box-shadow: inset 0 0 0 0.75px var(--hf-empreende-001);
+}
+.social-btn img { width: 16px; height: 16px; }
+/* Hover (Figma "Botão Redes", Property 1=… Hover): fundo #1158D4 e ícone branco (era #BEDDFF); troca instantânea, como no protótipo. */
+.social-btn[href]:hover, .social-btn[href]:focus-visible { background: var(--hf-empreende-001); }
+.social-btn[href]:hover img, .social-btn[href]:focus-visible img { filter: brightness(0) invert(1); }
+.social-btn:not([href]) { opacity: 0.6; }
+
+.site-footer__columns { display: flex; justify-content: center; gap: 10px; }
+.site-footer__col { width: 130px; display: flex; flex-direction: column; gap: 16px; }
+.site-footer__col-title { display: flex; align-items: center; gap: 6px; height: 22px; font-weight: 700; line-height: normal; white-space: nowrap; }
+.site-footer__bar { flex: 0 0 4px; width: 4px; height: 22px; background: var(--hf-empreende-001); }
+.site-footer__bar--tech { background: var(--hf-tech-001); }
+.site-footer__bar--games { background: var(--hf-games-001); }
+.site-footer__bar--verde { background: var(--hf-verde-001); }
+.site-footer__bar--criativa { background: var(--hf-criativa-001); }
+.site-footer__links { display: flex; flex-direction: column; gap: 6px; }
+.site-footer__link { color: var(--hf-rodape-link); }
+.site-footer__link[href]:hover { color: var(--hf-branco); text-decoration: underline; }
+
+.site-footer__bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
+.site-footer__legal { display: flex; flex-direction: column; gap: 10px; width: 700px; max-width: 100%; }
+.site-footer__legal-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.site-footer__dot { font-weight: 700; line-height: normal; }
+.site-footer__info strong { font-weight: 700; line-height: 1.5; }
+.site-footer__logos { position: relative; flex: 0 0 auto; width: 316px; height: 51px; }
+.site-footer__logo-ade { position: absolute; left: 0; top: 14px; width: 132.732px; height: 22.903px; }
+.site-footer__logo-pref { position: absolute; left: 154.81px; top: 0; width: 161.195px; height: 50.83px; }
+
+/* ==========================================================================
+   Responsividade
+   ========================================================================== */
+
+/* Laptop: 1024–1279 */
+@media (max-width: 1279px) {
+    .site-footer__columns { flex-wrap: wrap; justify-content: flex-start; row-gap: 32px; }
+    .site-footer__col { width: calc((100% - 3 * 10px) / 4); }
+}
+
+/* Tablet e celular: < 1024 */
+@media (max-width: 1023px) {
+    .site-header { padding-inline: var(--hf-gutter); }
+    .site-header__toggle {
+        display: inline-flex; align-items: center; gap: 8px;
+        min-height: 44px; padding: 0 12px;
+        background: transparent; border: 1px solid var(--hf-preto-200); border-radius: var(--hf-radius-btn);
+        font-size: var(--hf-fs-nav); font-weight: 600; cursor: pointer;
+    }
+    .site-header__toggle-icon, .site-header__toggle-icon::before, .site-header__toggle-icon::after {
+        display: block; width: 16px; height: 2px; background: var(--hf-preto-001); border-radius: 1px; position: relative;
+    }
+    .site-header__toggle-icon::before, .site-header__toggle-icon::after { content: ""; position: absolute; left: 0; }
+    .site-header__toggle-icon::before { top: -5px; }
+    .site-header__toggle-icon::after { top: 5px; }
+    .site-header__toggle[aria-expanded="true"] .site-header__toggle-icon { background: transparent; }
+    .site-header__toggle[aria-expanded="true"] .site-header__toggle-icon::before { top: 0; transform: rotate(45deg); }
+    .site-header__toggle[aria-expanded="true"] .site-header__toggle-icon::after { top: 0; transform: rotate(-45deg); }
+
+    .site-header__nav {
+        display: none;
+        position: absolute; left: 0; right: 0; top: 100%;
+        flex-direction: column; align-items: stretch; gap: 0; height: auto;
+        padding: 8px var(--hf-gutter) 24px;
+        background: var(--hf-branco); border-bottom: 1px solid var(--hf-preto-200);
+        box-shadow: 0 8px 16px rgba(20, 23, 31, 0.08);
+    }
+    .site-header.is-open .site-header__nav { display: flex; }
+    /* Sem JavaScript o menu fica sempre aberto (html class="no-js"). */
+    .no-js .site-header__nav { display: flex; position: static; box-shadow: none; }
+    .no-js .site-header__toggle { display: none; }
+    .no-js .site-header__inner { height: auto; min-height: var(--hf-header-h); flex-wrap: wrap; }
+    .site-header__menu { flex-direction: column; gap: 0; height: auto; }
+    .site-header__item { height: auto; }
+    .site-header__link { min-height: 48px; width: 100%; border: 0; border-left: 3px solid transparent; padding-left: 12px; }
+    .site-header__item.is-active .site-header__link { border-left-color: var(--hf-empreende-001); }
+    .site-header__cta { margin-top: 16px; height: 48px; }
+
+    /* Menu de projetos no celular/tablet: sanfona dentro do ☰ (uma coluna). */
+    .site-header__item--mega { flex-direction: column; }
+    .site-header__trigger { justify-content: flex-start; text-align: left; }
+    .mega {
+        position: static; transform: none; width: auto; z-index: auto;
+        grid-template-columns: minmax(0, 1fr);
+        border-radius: 0; box-shadow: none; overflow: visible;
+    }
+    .no-js .site-header__item--mega .mega { display: grid; }
+    .mega__eixos { padding: 8px 0 24px 15px; gap: 20px; }
+    .mega__espacos { padding: 16px 16px 24px; border: 0; border-radius: 8px; }
+    .mega__titulo { padding-bottom: 16px; }
+    .mega__eixos-lista { flex-direction: column; gap: 24px; }
+    .mega__eixo { width: auto; gap: 4px; }
+    .mega__links { gap: 0; }
+    .mega__link { display: flex; align-items: center; min-height: 44px; font-size: 14px; line-height: 1.25; }
+    .mega__grupo-link[href] { display: inline-flex; align-items: center; min-height: 44px; }
+    /* Menu suspenso simples no celular/tablet: sanfona alinhada à esquerda, sem sombra. */
+    .site-header__item--dropdown { flex-direction: column; position: static; }
+    .dropdown { position: static; transform: none; width: auto; z-index: auto; border-radius: 0; box-shadow: none; padding-bottom: 8px; }
+    .no-js .site-header__item--dropdown .dropdown { display: block; }
+    .dropdown li + li { border-top: 0; }
+    /* Recuo de 27 px: 12 px a mais que o texto dos itens principais (borda 3 + 12), para mostrar que são subitens. */
+    .dropdown__link { justify-content: flex-start; min-height: 44px; padding: 0 0 0 27px; text-align: left; }
+    .dropdown__link[href]:hover { background: none; }
+
+    .submenu { padding-inline: 0; }
+    .submenu__inner { padding-inline: var(--hf-gutter); overflow-x: auto; scrollbar-width: thin; }
+    .submenu__list { flex-wrap: nowrap; }
+    .submenu__link, .submenu__logo { min-height: 44px; }
+
+    .site-footer { gap: 48px; }
+    .site-footer__top, .site-footer__bottom { flex-direction: column; align-items: flex-start; }
+    .site-footer__col { width: calc((100% - 2 * 10px) / 3); }
+    .social-btn { width: 44px; height: 44px; }
+    .site-footer__logo { display: inline-flex; align-items: center; min-height: 44px; }
+    /* C-3: alvo de toque de 44 × 44 px (na referência: 32 px de altura, sem largura mínima). */
+    .site-footer__link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+    .site-footer__links { gap: 0; }
+}
+
+/* Celular: < 768 */
+@media (max-width: 767px) {
+    :root { --hf-gutter: 16px; }
+    .site-header__logo img { width: 110px; height: auto; }
+
+    .site-footer__columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+    .site-footer__col { width: auto; }
+    .site-footer__col-title { white-space: normal; height: auto; min-height: 22px; }
+    .site-footer__link { min-height: 44px; }
+    .site-footer__links { gap: 0; }
+    .site-footer__legal-links { gap: 0 12px; }
+    .site-footer__logos { transform-origin: left bottom; }
+}
+
+@media (max-width: 359px) {
+    .site-footer__columns { grid-template-columns: 1fr; }
+    .site-footer__logos { transform: scale(0.85); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.site-header, .site-footer) * { transition: none !important; }
+}

@@ -1,0 +1,13 @@
+Como adicionar uma pergunta frequente
+=====================================
+
+1. Copie um dos arquivos .md desta pasta e dê um nome novo, em minúsculas e com hífens,
+   por exemplo: como-reservar-o-sampa-cast.md
+   (o nome vira o link direto da pergunta: .../perguntas-frequentes/#como-reservar-o-sampa-cast)
+2. No cabeçalho (entre as linhas ---):
+     pergunta: o texto da pergunta, entre aspas simples
+     ordem: a posição na lista (1 = primeira). Pode repetir/pular números; empata pela pergunta.
+     rascunho: true  → opcional, esconde a pergunta sem apagar
+3. Abaixo do cabeçalho, escreva a resposta em Markdown (negrito, listas, links).
+   Links só para outros sites (https://…): link para página deste site ainda não funciona no Markdown.
+   E-mail só como texto: contato<span>@</span>adesampa.com.br
