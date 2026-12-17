@@ -2,7 +2,7 @@
 
 [← Voltar ao índice](../DOCUMENTACAO.md)
 
-**Pasta do site:** [sites/teia/](../sites/teia/) · **Endereço de teste:** adesampa.com.br/homolog/teia/ · **Produção:** adesampa.com.br/teia/
+**Pasta do site:** [sites/teia/](../sites/teia/) · **Endereço de teste:** adesampa.com.br/intranet/homolog/teia/ · **Produção:** adesampa.com.br/teia/
 
 O Teia tem **uma página só**, e quase tudo dela está em **um único arquivo de conteúdo**:
 

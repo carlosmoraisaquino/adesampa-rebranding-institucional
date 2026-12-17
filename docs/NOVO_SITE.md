@@ -1,6 +1,6 @@
 # Criar um site novo
 
-Exemplo: o site **Sampa Games** em `https://adesampa.com.br/homolog/sampa-games/` (homologação) e `https://adesampa.com.br/sampa-games/` (produção). O modelo mais completo é o `sites/tech/`, com hero, submenu, página interna, 404 e conteúdo editável.
+Exemplo: o site **Sampa Games** em `https://adesampa.com.br/intranet/homolog/sampa-games/` (homologação) e `https://adesampa.com.br/sampa-games/` (produção). O modelo mais completo é o `sites/tech/`, com hero, submenu, página interna, 404 e conteúdo editável.
 
 Tempo estimado: 15 minutos até o site em branco estar no ar. Depois disso, é montar as páginas.
 
@@ -29,10 +29,10 @@ No Windows (Explorador), copie a pasta `sites/tech`, renomeie para `games` e apa
    games: {
      rotulo: 'Sampa Games',
      url: {
-       teste: 'https://adesampa.com.br/homolog/sampa-games/',
+       teste: 'https://adesampa.com.br/intranet/homolog/sampa-games/',
        producao: 'https://adesampa.com.br/sampa-games/',
      },
-     pastaFtp: { teste: 'homolog/sampa-games', producao: 'sampa-games' },
+     pastaFtp: { teste: 'intranet/homolog/sampa-games', producao: 'sampa-games' },
      publicar: true,
    },
    ```
@@ -51,7 +51,7 @@ O site copiado ainda tem as páginas do Sampa Tech. O caminho mais simples:
 5. Em `src/styles/site.css`, ajuste as cores do programa no bloco `:root` (ex.: `--games-001: #9B32E0`). Confira o contraste: texto branco sobre a cor do programa precisa de 4,5:1.
 6. Ajuste o submenu em `index.astro` (`rotulo`, `logo`, `links`).
 
-Rode `npm run dev -w sites/games` e confira em `http://localhost:4321/homolog/sampa-games/`.
+Rode `npm run dev -w sites/games` e confira em `http://localhost:4321/intranet/homolog/sampa-games/`.
 
 ## 4. Segurança e servidor
 
@@ -72,7 +72,7 @@ Em `institucional.ts`:
 
 O deploy **só publica numa pasta que tenha o marcador do projeto**. É uma proteção contra sobrescrever a pasta errada.
 
-1. Pelo gerenciador de arquivos da hospedagem (ou por um programa de FTP), crie as pastas `homolog/sampa-games/` (homologação) e `sampa-games/` (produção), dentro da pasta pública de adesampa.com.br.
+1. Pelo gerenciador de arquivos da hospedagem (ou por um programa de FTP), crie as pastas `intranet/homolog/sampa-games/` (homologação) e `sampa-games/` (produção), dentro da pasta pública de adesampa.com.br.
 2. Dentro de cada uma, crie o arquivo `.adesampa-site` (com o ponto no começo). O **único conteúdo** é o nome do site, como em `astro.config.mjs`:
    ```
    games

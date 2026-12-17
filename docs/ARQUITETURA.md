@@ -14,7 +14,7 @@ Como as peças do projeto se encaixam. Para "onde mudo tal coisa", veja [ONDE_MU
      │           │           │
    FTP         FTP         FTP            (GitHub Actions → adesampa.com.br)
      ▼           ▼           ▼
- /homolog/  /homolog/sampa-tech/  /homolog/teia/
+ /intranet/homolog/  /intranet/homolog/sampa-tech/  /intranet/homolog/teia/
 ```
 
 - É um **monorepo**: um repositório com vários projetos. O `package.json` da raiz declara os *workspaces* (`packages/*` e `sites/*`), e o npm instala tudo de uma vez e liga os pacotes entre si.
@@ -75,23 +75,23 @@ Cada site tem um endereço por **ambiente**, definido no mapa `SITES` em `instit
 
 ```ts
 tech: {
-  url: { teste: 'https://adesampa.com.br/homolog/sampa-tech/', producao: 'https://adesampa.com.br/sampa-tech/' },
-  pastaFtp: { teste: 'homolog/sampa-tech', producao: 'sampa-tech' },
+  url: { teste: 'https://adesampa.com.br/intranet/homolog/sampa-tech/', producao: 'https://adesampa.com.br/sampa-tech/' },
+  pastaFtp: { teste: 'intranet/homolog/sampa-tech', producao: 'sampa-tech' },
   publicar: true,
 },
 ```
 
 - O ambiente vem da variável `ADESAMPA_AMBIENTE` (`teste` ou `producao`; vazio = `teste`). No GitHub, ele sai da branch: `homolog` → `teste`, `main` → `producao`.
-- `configurarSite` divide a URL em `site` (`https://adesampa.com.br`) e `base` (`/homolog/sampa-tech/` em teste, `/sampa-tech/` em produção). Todo o HTML gerado usa essa base.
-- `teste` = adesampa.com.br/homolog/…, `producao` = raiz de adesampa.com.br. As duas árvores de pastas são iguais (um teste unitário garante). Nenhum outro arquivo tem endereço fixo.
+- `configurarSite` divide a URL em `site` (`https://adesampa.com.br`) e `base` (`/intranet/homolog/sampa-tech/` em teste, `/sampa-tech/` em produção). Todo o HTML gerado usa essa base.
+- `teste` = adesampa.com.br/intranet/homolog/…, `producao` = raiz de adesampa.com.br. As duas árvores de pastas são iguais (um teste unitário garante). Nenhum outro arquivo tem endereço fixo.
 
 Por isso existem duas funções para escrever links:
 
 | Situação | Use | Resultado no teste |
 |---|---|---|
-| Link para uma página **do mesmo site**, num `.astro` | `caminho('vaitec/')` | `/homolog/sampa-tech/vaitec/` |
+| Link para uma página **do mesmo site**, num `.astro` | `caminho('vaitec/')` | `/intranet/homolog/sampa-tech/vaitec/` |
 | Link no **conteúdo** (`.md`), para o mesmo site | `link: 'vaitec/'` (sem barra no começo) | o mesmo (convertido por `attrs()`) |
-| Link para **outro site** do projeto | `resolverDestino(pagina('home', 'sobre/'), ambienteAtual())` | `https://adesampa.com.br/homolog/sobre/` |
+| Link para **outro site** do projeto | `resolverDestino(pagina('home', 'sobre/'), ambienteAtual())` | `https://adesampa.com.br/intranet/homolog/sobre/` |
 | Link no cabeçalho, no menu ou no rodapé | `pagina('teia', '#podcast')` em `institucional.ts` | resolvido sozinho |
 
 ## Links pendentes
@@ -138,7 +138,7 @@ O **submenu** (a faixa abaixo do cabeçalho, com o logo do programa e âncoras) 
 ## Do push à publicação
 
 ```
-push no homolog (→ adesampa.com.br/homolog/) ou no main (→ adesampa.com.br/)
+push no homolog (→ adesampa.com.br/intranet/homolog/) ou no main (→ adesampa.com.br/)
   → testes      (check, build em teste e em produção, unitários, identidade, links)
   → visuais     (um job por site, em paralelo, no Chrome: referência, Figma, responsividade e acessibilidade)
   → planejar    (scripts/deploy-plano.mjs: o que mudou desde o último deploy bem-sucedido?)

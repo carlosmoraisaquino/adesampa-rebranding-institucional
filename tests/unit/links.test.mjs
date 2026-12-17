@@ -53,14 +53,18 @@ test('mapa SITES: endereços https terminados em "/" e pastas FTP relativas ("."
   }
 });
 
-test('homologação fica sempre dentro de homolog/ e produção nunca entra nela (mesma árvore de pastas)', () => {
+// Pasta da homologação no FTP (relativa à pasta pública) = caminho em https://adesampa.com.br/.
+const HOMOLOG = 'intranet/homolog';
+
+test(`homologação fica sempre dentro de ${HOMOLOG}/ e produção nunca entra nela (mesma árvore de pastas)`, () => {
+  const raizHomolog = HOMOLOG.split('/')[0];
   for (const [nome, site] of Object.entries(SITES)) {
     const t = site.pastaFtp.teste;
     const p = site.pastaFtp.producao;
-    assert.ok(t === 'homolog' || t.startsWith('homolog/'), `${nome}: pasta de teste "${t}" fora de homolog/`);
-    assert.ok(p !== 'homolog' && !p.startsWith('homolog/'), `${nome}: pasta de produção "${p}" dentro de homolog/`);
-    assert.equal(t, p === '.' ? 'homolog' : `homolog/${p}`, `${nome}: teste e produção devem ter a mesma estrutura`);
-    assert.equal(new URL(site.url.teste).pathname, new URL(site.url.producao).pathname === '/' ? '/homolog/' : `/homolog${new URL(site.url.producao).pathname}`, `${nome}: URL de teste deve espelhar a de produção`);
+    assert.ok(t === HOMOLOG || t.startsWith(`${HOMOLOG}/`), `${nome}: pasta de teste "${t}" fora de ${HOMOLOG}/`);
+    assert.ok(p !== raizHomolog && !p.startsWith(`${raizHomolog}/`), `${nome}: pasta de produção "${p}" dentro de ${raizHomolog}/`);
+    assert.equal(t, p === '.' ? HOMOLOG : `${HOMOLOG}/${p}`, `${nome}: teste e produção devem ter a mesma estrutura`);
+    assert.equal(new URL(site.url.teste).pathname, new URL(site.url.producao).pathname === '/' ? `/${HOMOLOG}/` : `/${HOMOLOG}${new URL(site.url.producao).pathname}`, `${nome}: URL de teste deve espelhar a de produção`);
   }
 });
 

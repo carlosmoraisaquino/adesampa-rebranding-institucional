@@ -8,7 +8,7 @@ Passo a passo para colocar este repositório no ar em **adesampa.com.br**. Ele f
 
 | Branch | Publica em |
 |---|---|
-| `homolog` | https://adesampa.com.br/homolog/ |
+| `homolog` | https://adesampa.com.br/intranet/homolog/ |
 | `main` | https://adesampa.com.br/ (raiz) |
 
 Detalhes do funcionamento: [DEPLOY.md](DEPLOY.md).
@@ -79,27 +79,27 @@ Pelo gerenciador de arquivos da hospedagem ou por um programa de FTP, dentro da 
 
 | Pasta | Conteúdo do `.adesampa-site` |
 |---|---|
-| `homolog/` | `home` |
-| `homolog/sampa-tech/` | `tech` |
-| `homolog/sampa-empreende/` | `empreende` |
-| `homolog/teia/` | `teia` |
+| `intranet/homolog/` | `home` |
+| `intranet/homolog/sampa-tech/` | `tech` |
+| `intranet/homolog/sampa-empreende/` | `empreende` |
+| `intranet/homolog/teia/` | `teia` |
 
 Sem o marcador, o deploy daquele site para com erro e não envia nada (proteção contra sobrescrever a pasta errada).
 
 ## 6. Segundo commit: publicar a homologação
 
-Com tudo cadastrado, qualquer push no `homolog` publica **todos** os sites em adesampa.com.br/homolog/ (não houve deploy antes, então o plano publica tudo):
+Com tudo cadastrado, qualquer push no `homolog` publica **todos** os sites em adesampa.com.br/intranet/homolog/ (não houve deploy antes, então o plano publica tudo):
 
 ```bash
 git switch homolog
 # faça a mudança que quiser (ou um commit vazio)
-git commit --allow-empty -m "Primeiro deploy da homologação em adesampa.com.br/homolog/"
+git commit --allow-empty -m "Primeiro deploy da homologação em adesampa.com.br/intranet/homolog/"
 git push
 ```
 
 Também dá para disparar sem commit: **Actions → Testes e deploy → Run workflow**, branch `homolog`, site `todos`.
 
-Ao final, confira: https://adesampa.com.br/homolog/ , /homolog/sampa-tech/ , /homolog/sampa-empreende/ e /homolog/teia/.
+Ao final, confira: https://adesampa.com.br/intranet/homolog/ , /intranet/homolog/sampa-tech/ , /intranet/homolog/sampa-empreende/ e /intranet/homolog/teia/.
 
 ## 7. Produção (raiz de adesampa.com.br) — só quando a troca estiver aprovada
 

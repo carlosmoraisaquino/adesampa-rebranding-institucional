@@ -31,7 +31,7 @@ export interface Site {
   url: Record<Ambiente, string>;
   /**
    * Pasta no FTP, RELATIVA à pasta onde o FTP abre (a pasta pública de adesampa.com.br).
-   * Ex.: "homolog/sampa-tech". "." = a própria pasta onde o FTP abre (raiz do domínio).
+   * Ex.: "intranet/homolog/sampa-tech". "." = a própria pasta onde o FTP abre (raiz do domínio).
    */
   pastaFtp: Record<Ambiente, string>;
   /** false = existe só para testes, nunca é publicado. */
@@ -40,7 +40,7 @@ export interface Site {
 
 /*
  * Cada ambiente corresponde a uma branch do repositório (ver .github/workflows/testes.yml):
- *   teste    → branch `homolog` → https://adesampa.com.br/homolog/…  (homologação)
+ *   teste    → branch `homolog` → https://adesampa.com.br/intranet/homolog/…  (homologação)
  *   producao → branch `main`    → https://adesampa.com.br/…          (raiz do domínio)
  * A estrutura de pastas é a MESMA nos dois: a Home na raiz do ambiente e os outros sites em subpastas.
  */
@@ -57,7 +57,7 @@ export const SITES = congelar({
   home: {
     rotulo: 'Home (ADE SAMPA)',
     url: {
-      teste: 'https://adesampa.com.br/homolog/',
+      teste: 'https://adesampa.com.br/intranet/homolog/',
       producao: 'https://adesampa.com.br/',
     },
     pastaFtp: { teste: 'intranet/homolog', producao: '.' },
@@ -66,7 +66,7 @@ export const SITES = congelar({
   tech: {
     rotulo: 'Sampa Tech',
     url: {
-      teste: 'https://adesampa.com.br/homolog/sampa-tech/',
+      teste: 'https://adesampa.com.br/intranet/homolog/sampa-tech/',
       producao: 'https://adesampa.com.br/sampa-tech/',
     },
     pastaFtp: { teste: 'intranet/homolog/sampa-tech', producao: 'sampa-tech' },
@@ -75,7 +75,7 @@ export const SITES = congelar({
   empreende: {
     rotulo: 'Sampa Empreende',
     url: {
-      teste: 'https://adesampa.com.br/homolog/sampa-empreende/',
+      teste: 'https://adesampa.com.br/intranet/homolog/sampa-empreende/',
       producao: 'https://adesampa.com.br/sampa-empreende/',
     },
     pastaFtp: { teste: 'intranet/homolog/sampa-empreende', producao: 'sampa-empreende' },
@@ -84,7 +84,7 @@ export const SITES = congelar({
   teia: {
     rotulo: 'Teia',
     url: {
-      teste: 'https://adesampa.com.br/homolog/teia/',
+      teste: 'https://adesampa.com.br/intranet/homolog/teia/',
       producao: 'https://adesampa.com.br/teia/',
     },
     pastaFtp: { teste: 'intranet/homolog/teia', producao: 'teia' },
@@ -93,7 +93,7 @@ export const SITES = congelar({
   exemplo: {
     rotulo: 'Exemplo (só cabeçalho e rodapé, usado nos testes)',
     url: {
-      teste: 'https://adesampa.com.br/homolog/exemplo/',
+      teste: 'https://adesampa.com.br/intranet/homolog/exemplo/',
       producao: 'https://adesampa.com.br/exemplo/',
     },
     pastaFtp: { teste: 'intranet/homolog/exemplo', producao: 'exemplo' },

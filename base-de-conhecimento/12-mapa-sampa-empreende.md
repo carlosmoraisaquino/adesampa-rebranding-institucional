@@ -2,7 +2,7 @@
 
 [← Voltar ao índice](../DOCUMENTACAO.md)
 
-**Pasta do site:** [sites/empreende/](../sites/empreende/) · **Endereço de teste:** adesampa.com.br/homolog/sampa-empreende/ · **Produção:** adesampa.com.br/sampa-empreende/
+**Pasta do site:** [sites/empreende/](../sites/empreende/) · **Endereço de teste:** adesampa.com.br/intranet/homolog/sampa-empreende/ · **Produção:** adesampa.com.br/sampa-empreende/
 
 Para cada seção: 📝 **Conteúdo** (o que aparece), 🧱 **Estrutura** (como é montada) e 🎨 **Visual** (o termo que você procura com Ctrl+F no [site.css](../sites/empreende/src/styles/site.css)).
 
@@ -18,7 +18,7 @@ O site tem uma página só. **Todos os textos, links e fotos** ficam em [inicio.
 
 ## Página Sampa Empreende
 
-**Endereço:** /homolog/sampa-empreende/ · **🧱 Estrutura:** [pages/index.astro](../sites/empreende/src/pages/index.astro)
+**Endereço:** /intranet/homolog/sampa-empreende/ · **🧱 Estrutura:** [pages/index.astro](../sites/empreende/src/pages/index.astro)
 
 | Seção | 📝 Conteúdo (`inicio.md` →) | 🧱 Estrutura | 🎨 Visual |
 |---|---|---|---|

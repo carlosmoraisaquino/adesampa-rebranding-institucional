@@ -8,7 +8,7 @@
 
 ## Criar uma página nova
 
-**Exemplo:** criar a página "Eventos" em `adesampa.com.br/homolog/comunicacao/eventos/`, no site Home.
+**Exemplo:** criar a página "Eventos" em `adesampa.com.br/intranet/homolog/comunicacao/eventos/`, no site Home.
 
 Uma página nova envolve **até 5 lugares**. Eles seguem as 3 camadas:
 

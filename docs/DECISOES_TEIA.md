@@ -1,6 +1,6 @@
 # Decisões — site Teia (migração para o monorepo)
 
-O Teia foi construído no projeto `teia-teste` (PHP), publicado em `oranilom.com.br/teia/` (hospedagem antiga). Esta é a versão do monorepo (Astro), publicada em `adesampa.com.br/homolog/teia/` (homologação) e `adesampa.com.br/teia/` (produção). **As decisões de design do Teia continuam valendo** e estão em `teia-teste/docs/DECISOES_DE_DESIGN.md` (D-01 a D-13). Aqui ficam só as diferenças da migração.
+O Teia foi construído no projeto `teia-teste` (PHP), publicado em `oranilom.com.br/teia/` (hospedagem antiga). Esta é a versão do monorepo (Astro), publicada em `adesampa.com.br/intranet/homolog/teia/` (homologação) e `adesampa.com.br/teia/` (produção). **As decisões de design do Teia continuam valendo** e estão em `teia-teste/docs/DECISOES_DE_DESIGN.md` (D-01 a D-13). Aqui ficam só as diferenças da migração.
 
 ## TE-01 — O que mudou na migração
 

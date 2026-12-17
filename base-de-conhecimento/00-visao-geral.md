@@ -12,16 +12,16 @@ O que você vai encontrar aqui: o que é o projeto, como ele está organizado e 
 
 | Site | Pasta no projeto | Homologação (branch `homolog`) | Produção (branch `main`) |
 |---|---|---|---|
-| **Home** (ADE SAMPA) | [sites/home/](../sites/home/) | adesampa.com.br/homolog/ | adesampa.com.br/ |
-| **Sampa Tech** | [sites/tech/](../sites/tech/) | adesampa.com.br/homolog/sampa-tech/ | adesampa.com.br/sampa-tech/ |
-| **Teia** | [sites/teia/](../sites/teia/) | adesampa.com.br/homolog/teia/ | adesampa.com.br/teia/ |
+| **Home** (ADE SAMPA) | [sites/home/](../sites/home/) | adesampa.com.br/intranet/homolog/ | adesampa.com.br/ |
+| **Sampa Tech** | [sites/tech/](../sites/tech/) | adesampa.com.br/intranet/homolog/sampa-tech/ | adesampa.com.br/sampa-tech/ |
+| **Teia** | [sites/teia/](../sites/teia/) | adesampa.com.br/intranet/homolog/teia/ | adesampa.com.br/teia/ |
 | Exemplo | [sites/exemplo/](../sites/exemplo/) | não é publicado (usado só nos testes) | — |
 
 Cada site corresponde a um **endereço** (domínio ou subpasta). Quando dizemos "criar um novo domínio dentro do projeto", estamos falando de criar uma nova pasta em `sites/` (ver [07 — Criar um site](07-criar-site.md)).
 
 ### Como funciona, em uma frase
 
-Você edita arquivos de texto → o **Astro** (a ferramenta do projeto) transforma esses arquivos em páginas prontas → o GitHub **testa** tudo → se estiver tudo certo, **publica** sozinho no servidor de adesampa.com.br (em `/homolog/` a partir da branch `homolog`, na raiz a partir da `main`).
+Você edita arquivos de texto → o **Astro** (a ferramenta do projeto) transforma esses arquivos em páginas prontas → o GitHub **testa** tudo → se estiver tudo certo, **publica** sozinho no servidor de adesampa.com.br (em `/intranet/homolog/` a partir da branch `homolog`, na raiz a partir da `main`).
 
 Não existe painel de administração nem banco de dados: **o conteúdo do site são os próprios arquivos**.
 
@@ -91,10 +91,10 @@ O endereço de uma página segue o caminho da pasta dentro de `src/pages/`:
 
 | Arquivo | Endereço (homologação; em produção, sem o `/homolog`) |
 |---|---|
-| `sites/home/src/pages/index.astro` | adesampa.com.br/homolog/ |
-| `sites/home/src/pages/sobre/index.astro` | adesampa.com.br/homolog/sobre/ |
-| `sites/home/src/pages/comunicacao/publicacoes/index.astro` | adesampa.com.br/homolog/comunicacao/publicacoes/ |
-| `sites/tech/src/pages/vaitec/index.astro` | adesampa.com.br/homolog/sampa-tech/vaitec/ |
+| `sites/home/src/pages/index.astro` | adesampa.com.br/intranet/homolog/ |
+| `sites/home/src/pages/sobre/index.astro` | adesampa.com.br/intranet/homolog/sobre/ |
+| `sites/home/src/pages/comunicacao/publicacoes/index.astro` | adesampa.com.br/intranet/homolog/comunicacao/publicacoes/ |
+| `sites/tech/src/pages/vaitec/index.astro` | adesampa.com.br/intranet/homolog/sampa-tech/vaitec/ |
 
 ---
 
@@ -136,7 +136,7 @@ Para abrir um site em modo de edição, rode no terminal do VS Code:
 npm run dev -w sites/home      # troque "home" por "tech" ou "teia"
 ```
 
-Abra o endereço que aparecer (ex.: `http://localhost:4321/homolog/`). **Cada arquivo salvo aparece na hora** no navegador. Para parar, pressione `Ctrl+C` no terminal.
+Abra o endereço que aparecer (ex.: `http://localhost:4321/intranet/homolog/`). **Cada arquivo salvo aparece na hora** no navegador. Para parar, pressione `Ctrl+C` no terminal.
 
 ---
 
@@ -144,7 +144,7 @@ Abra o endereço que aparecer (ex.: `http://localhost:4321/homolog/`). **Cada ar
 
 1. **Textos ficam no conteúdo** (`.md`/`.yaml`), nunca escritos direto no `.astro`.
 2. **Cabeçalho e rodapé só se mudam em `packages/ui/`.** Eles precisam ser idênticos em todos os sites, e existe um teste só para isso.
-3. **Nunca escreva endereços fixos** como `/homolog/sobre/` no código. Use os formatos de link explicados nos guias.
+3. **Nunca escreva endereços fixos** como `/intranet/homolog/sobre/` no código. Use os formatos de link explicados nos guias.
 4. **Toda imagem precisa de descrição** (o campo `alt`), para quem usa leitor de tela.
 5. **Nada de estilo ou script escrito dentro do HTML.** CSS vai no `site.css` e comportamento num arquivo `.ts`. O servidor bloqueia o resto por segurança, e o projeto acusa erro.
 6. **Nunca coloque senhas no código** nem em mensagens.
@@ -159,12 +159,12 @@ Abra o endereço que aparecer (ex.: `http://localhost:4321/homolog/`). **Cada ar
 | **Astro** | A ferramenta que transforma os arquivos do projeto em páginas de site |
 | **Build** | O momento em que o Astro gera as páginas finais (pasta `dist/` de cada site). Comando: `npm run build` |
 | **Deploy / publicação** | Enviar as páginas geradas para o servidor, deixando-as no ar |
-| **Homologação** | O ambiente de teste (adesampa.com.br/homolog/, branch `homolog`), onde as páginas são conferidas antes da versão definitiva |
+| **Homologação** | O ambiente de teste (adesampa.com.br/intranet/homolog/, branch `homolog`), onde as páginas são conferidas antes da versão definitiva |
 | **Repositório / Git / GitHub** | A pasta do projeto com o histórico de todas as mudanças. O GitHub é o site que guarda essa pasta online |
 | **Commit** | "Salvar uma versão" das suas mudanças, com uma descrição |
 | **Push** | Enviar os seus commits para o GitHub. Um push no `homolog` ou no `main` dispara os testes e a publicação |
 | **`main`** | O ramo principal do projeto: o que está nele vai para o ar na raiz de adesampa.com.br (produção) |
-| **`homolog`** | O ramo de homologação: o que está nele vai para adesampa.com.br/homolog/, para conferência |
+| **`homolog`** | O ramo de homologação: o que está nele vai para adesampa.com.br/intranet/homolog/, para conferência |
 | **Actions** | A aba do GitHub onde os testes e a publicação rodam |
 | **YAML** | O formato dos arquivos de conteúdo (`nome: valor`) |
 | **Componente** | Uma peça reaproveitável (botão, card, carrossel) que é usada em várias páginas |

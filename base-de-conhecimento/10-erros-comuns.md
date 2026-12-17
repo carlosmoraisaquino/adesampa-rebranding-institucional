@@ -26,7 +26,7 @@ Aparecem no `npm run build`, no `npm run dev` ou no GitHub. A mensagem **diz o a
 | Mensagem | O que quer dizer | Como resolver |
 |---|---|---|
 | `HTML com conteúdo inline bloqueado pela CSP` | Há estilo (`style="…"`, `<style>`) ou script (`onclick`, `<script>` com código) escrito dentro de um `.astro`. O servidor bloqueia isso por segurança | Mova o CSS para o `site.css` e o código para um arquivo `.ts` ([docs/RECEITAS.md](../docs/RECEITAS.md#adicionar-javascript-a-uma-página)) |
-| Link quebrado `→ /homolog/xyz/` | Um link leva a uma página ou a um trecho (`#…`) que não existe | Confira o endereço. Se a página ainda não existe, deixe o link vazio (`''`) |
+| Link quebrado `→ /intranet/homolog/xyz/` | Um link leva a uma página ou a um trecho (`#…`) que não existe | Confira o endereço. Se a página ainda não existe, deixe o link vazio (`''`) |
 | `rolagem horizontal (1132px)` | Algo ficou mais largo que a tela do celular | No CSS, troque larguras fixas (`width: 540px`) por `max-width: 540px`. Textos muito longos sem espaço também causam isso |
 | `alvos < 44px: Texto (38×44)` | Um link ou botão ficou pequeno demais para o dedo, no celular ou tablet | No bloco `@media (max-width: 1023px)` do CSS, dê ao elemento `min-height: 44px; min-width: 44px;` |
 | `contraste abaixo do AA: Texto 3.2:1` | A cor do texto está clara (ou escura) demais em relação ao fundo | Escureça ou clareie a cor até 4,5:1 (3:1 para texto grande). Use o [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/) |

@@ -6,12 +6,12 @@ O deploy é automático. Ele é feito pelo workflow [.github/workflows/testes.ym
 
 | Branch | Ambiente (`ADESAMPA_AMBIENTE`) | Ambiente no GitHub (Settings → Environments) | Endereço |
 |---|---|---|---|
-| `homolog` | `teste` | `homolog` | https://adesampa.com.br/homolog/ |
+| `homolog` | `teste` | `homolog` | https://adesampa.com.br/intranet/homolog/ |
 | `main` | `producao` | `producao` | https://adesampa.com.br/ (raiz do domínio) |
 
-A estrutura de pastas é a mesma nos dois ambientes: a Home na raiz do ambiente e os outros sites em subpastas. O mapa fica em `SITES` ([packages/ui/src/data/institucional.ts](../packages/ui/src/data/institucional.ts)), e um teste garante que a homologação nunca sai de `homolog/` e que a produção nunca entra nela.
+A estrutura de pastas é a mesma nos dois ambientes: a Home na raiz do ambiente e os outros sites em subpastas. O mapa fica em `SITES` ([packages/ui/src/data/institucional.ts](../packages/ui/src/data/institucional.ts)), e um teste garante que a homologação nunca sai de `intranet/homolog/` e que a produção nunca entra nela.
 
-Fluxo de trabalho sugerido: trabalhe em `homolog` (ou num PR para `homolog`), confira em adesampa.com.br/homolog/ e só depois leve para `main` (PR `homolog` → `main`).
+Fluxo de trabalho sugerido: trabalhe em `homolog` (ou num PR para `homolog`), confira em adesampa.com.br/intranet/homolog/ e só depois leve para `main` (PR `homolog` → `main`).
 
 ## Como funciona
 
@@ -54,10 +54,10 @@ As pastas são **relativas à pasta onde o FTP abre**, que deve ser a pasta púb
 
 | Site | Pasta no FTP (`homolog`) | Pasta no FTP (`main`) | Marcador `.adesampa-site` | Homologação | Produção |
 |---|---|---|---|---|---|
-| `home` | `homolog/` | `.` (raiz) | `home` | adesampa.com.br/homolog/ | adesampa.com.br/ |
-| `tech` | `homolog/sampa-tech/` | `sampa-tech/` | `tech` | adesampa.com.br/homolog/sampa-tech/ | adesampa.com.br/sampa-tech/ |
-| `empreende` | `homolog/sampa-empreende/` | `sampa-empreende/` | `empreende` | adesampa.com.br/homolog/sampa-empreende/ | adesampa.com.br/sampa-empreende/ |
-| `teia` | `homolog/teia/` | `teia/` | `teia` | adesampa.com.br/homolog/teia/ | adesampa.com.br/teia/ |
+| `home` | `intranet/homolog/` | `.` (raiz) | `home` | adesampa.com.br/intranet/homolog/ | adesampa.com.br/ |
+| `tech` | `intranet/homolog/sampa-tech/` | `sampa-tech/` | `tech` | adesampa.com.br/intranet/homolog/sampa-tech/ | adesampa.com.br/sampa-tech/ |
+| `empreende` | `intranet/homolog/sampa-empreende/` | `sampa-empreende/` | `empreende` | adesampa.com.br/intranet/homolog/sampa-empreende/ | adesampa.com.br/sampa-empreende/ |
+| `teia` | `intranet/homolog/teia/` | `teia/` | `teia` | adesampa.com.br/intranet/homolog/teia/ | adesampa.com.br/teia/ |
 
 **Antes do primeiro deploy de cada site, em cada ambiente,** crie a pasta pelo FTP ou pelo gerenciador de arquivos da hospedagem e, dentro dela, um arquivo `.adesampa-site` cujo único conteúdo é o nome do site (ex.: `home`). Sem o marcador, o deploy desse site para com um erro e não envia nada. O passo a passo para um site novo está em [NOVO_SITE.md](NOVO_SITE.md).
 
@@ -77,7 +77,7 @@ Se a hospedagem abrir o FTP **acima** da pasta pública (ex.: em `/home/usuario/
 | "Chrome não iniciou o DevTools" | O Chrome demorou a abrir no runner do GitHub. | Os testes usam uma porta livre escolhida pelo Chrome, esperam 30 s e tentam 3 vezes. Se ainda acontecer, rode o workflow de novo. |
 | Deploy de um site falha com `AggregateError: (control socket)` | O servidor recusou a conexão FTP: muitas conexões seguidas do mesmo endereço. | O deploy já espera e tenta 3 vezes. Se ainda falhar, abra a execução e clique em *Re-run failed jobs*: só o site que falhou é publicado de novo. |
 | Página antiga no navegador | Cache do navegador. | Ctrl+F5. O HTML é servido com `no-cache`, e CSS/JS têm nome com hash. |
-| <a id="pastas-apagadas"></a>Deploy falha com `FTPError: 550 /…: No such file or directory` (pastas apagadas) | Defeito do FTP-Deploy-Action v4.3.5: ele apaga as **pastas** que saíram do build usando `"/" + server-dir` ([syncProvider.ts](https://github.com/SamKirkland/ftp-deploy/blob/v1.2.4/src/syncProvider.ts#L127)). Com caminho relativo, isso quebra quando o FTP não abre na raiz do servidor. | Já tratado: o passo "Conferir a pasta de destino" lê a pasta inicial do FTP (PWD, ex.: `/www`), monta o caminho completo (`/www/homolog/`), confere que o servidor aceita esse caminho e o usa como `server-dir`. Se esse passo falhar, a mensagem mostra o caminho recusado. |
+| <a id="pastas-apagadas"></a>Deploy falha com `FTPError: 550 /…: No such file or directory` (pastas apagadas) | Defeito do FTP-Deploy-Action v4.3.5: ele apaga as **pastas** que saíram do build usando `"/" + server-dir` ([syncProvider.ts](https://github.com/SamKirkland/ftp-deploy/blob/v1.2.4/src/syncProvider.ts#L127)). Com caminho relativo, isso quebra quando o FTP não abre na raiz do servidor. | Já tratado: o passo "Conferir a pasta de destino" lê a pasta inicial do FTP (PWD, ex.: `/www`), monta o caminho completo (`/www/intranet/homolog/`), confere que o servidor aceita esse caminho e o usa como `server-dir`. Se esse passo falhar, a mensagem mostra o caminho recusado. |
 | Cabeçalhos de segurança ausentes (aviso) | `mod_headers` desativado na hospedagem. | Peça a ativação à hospedagem. O site funciona sem eles. |
 
 ## Conferir se o deploy chegou

@@ -10,8 +10,8 @@ O Figma só tem a versão de 1440 px.
 
 ## T-01 — Endereço e estrutura
 
-- **Endereço:** o site fica em `adesampa.com.br/homolog/sampa-tech/` (homologação) e `adesampa.com.br/sampa-tech/` (produção); a página do Vai Tec, em `…/sampa-tech/vaitec/`.
-- **Site próprio no monorepo** (`sites/tech`, nome `tech` no mapa `SITES`), publicado na pasta `homolog/sampa-tech/` do FTP.
+- **Endereço:** o site fica em `adesampa.com.br/intranet/homolog/sampa-tech/` (homologação) e `adesampa.com.br/sampa-tech/` (produção); a página do Vai Tec, em `…/sampa-tech/vaitec/`.
+- **Site próprio no monorepo** (`sites/tech`, nome `tech` no mapa `SITES`), publicado na pasta `intranet/homolog/sampa-tech/` do FTP.
   - O deploy da Home não apaga essa pasta, porque cada deploy só remove os arquivos que ele mesmo enviou.
   - Na hospedagem antiga (oranilom.com.br), havia um site antigo em `www/sampa-tech/`, fora deste projeto. Em adesampa.com.br, a pasta `sampa-tech/` da raiz é a de produção deste site.
 - **Conteúdo editável:** `src/content/paginas/inicio.md` (página Sampa Tech) e `vaitec.md` (Vai Tec). Como editar: [CONTEUDO_TECH.md](CONTEUDO_TECH.md).

@@ -6,10 +6,10 @@ A publicação é **automática**. Você não envia arquivos para o servidor à 
 
 | Ramo (branch) | Publica em |
 |---|---|
-| `homolog` | adesampa.com.br/homolog/ (homologação, para conferir) |
+| `homolog` | adesampa.com.br/intranet/homolog/ (homologação, para conferir) |
 | `main` | adesampa.com.br/ (produção, a raiz do domínio) |
 
-O caminho normal é: mudar no `homolog`, conferir em /homolog/ e depois levar para o `main` (Pull Request `homolog` → `main`).
+O caminho normal é: mudar no `homolog`, conferir em /intranet/homolog/ e depois levar para o `main` (Pull Request `homolog` → `main`).
 
 ---
 
@@ -28,7 +28,7 @@ GitHub: decide quais sites publicar
    ↓
 GitHub: envia para o servidor de adesampa.com.br, um site por vez, e confere se chegou
    ↓
-Site atualizado em adesampa.com.br/homolog/… (homolog) ou adesampa.com.br/… (main)
+Site atualizado em adesampa.com.br/intranet/homolog/… (homolog) ou adesampa.com.br/… (main)
 ```
 
 Acompanhe tudo na aba **Actions** do repositório no GitHub.
@@ -76,10 +76,10 @@ O GitHub publica **só o que mudou** desde a última publicação que deu certo 
 
 | Site | Pasta (homolog) | Endereço (homolog) | Pasta (main) | Endereço (main) |
 |---|---|---|---|---|
-| Home | `homolog/` | adesampa.com.br/homolog/ | raiz | adesampa.com.br/ |
-| Sampa Tech | `homolog/sampa-tech/` | adesampa.com.br/homolog/sampa-tech/ | `sampa-tech/` | adesampa.com.br/sampa-tech/ |
-| Sampa Empreende | `homolog/sampa-empreende/` | adesampa.com.br/homolog/sampa-empreende/ | `sampa-empreende/` | adesampa.com.br/sampa-empreende/ |
-| Teia | `homolog/teia/` | adesampa.com.br/homolog/teia/ | `teia/` | adesampa.com.br/teia/ |
+| Home | `intranet/homolog/` | adesampa.com.br/intranet/homolog/ | raiz | adesampa.com.br/ |
+| Sampa Tech | `intranet/homolog/sampa-tech/` | adesampa.com.br/intranet/homolog/sampa-tech/ | `sampa-tech/` | adesampa.com.br/sampa-tech/ |
+| Sampa Empreende | `intranet/homolog/sampa-empreende/` | adesampa.com.br/intranet/homolog/sampa-empreende/ | `sampa-empreende/` | adesampa.com.br/sampa-empreende/ |
+| Teia | `intranet/homolog/teia/` | adesampa.com.br/intranet/homolog/teia/ | `teia/` | adesampa.com.br/teia/ |
 
 As pastas ficam dentro da pasta pública de adesampa.com.br. Cada uma precisa do marcador `.adesampa-site`.
 

@@ -5,7 +5,7 @@
  *   export default configurarSite('home');
  *
  * `site` e `base` saem do mapa SITES (institucional.ts) conforme ADESAMPA_AMBIENTE:
- *   teste    (branch homolog) → ex.: site https://adesampa.com.br, base /homolog/sampa-tech/
+ *   teste    (branch homolog) → ex.: site https://adesampa.com.br, base /intranet/homolog/sampa-tech/
  *   producao (branch main)    → ex.: site https://adesampa.com.br, base /sampa-tech/
  * Nenhum caminho fica fixo no código: use caminho('sobre/') de '@adesampa/ui/caminhos' (ou import.meta.env.BASE_URL).
  */

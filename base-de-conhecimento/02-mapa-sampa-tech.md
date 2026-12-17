@@ -2,7 +2,7 @@
 
 [← Voltar ao índice](../DOCUMENTACAO.md)
 
-**Pasta do site:** [sites/tech/](../sites/tech/) · **Endereço de teste:** adesampa.com.br/homolog/sampa-tech/ · **Produção:** adesampa.com.br/sampa-tech/
+**Pasta do site:** [sites/tech/](../sites/tech/) · **Endereço de teste:** adesampa.com.br/intranet/homolog/sampa-tech/ · **Produção:** adesampa.com.br/sampa-tech/
 
 Para cada seção: 📝 **Conteúdo** (o que aparece), 🧱 **Estrutura** (como é montada) e 🎨 **Visual** (o termo que você procura com Ctrl+F no [site.css](../sites/tech/src/styles/site.css)).
 
@@ -25,7 +25,7 @@ Fotos e logos: [sites/tech/src/assets/](../sites/tech/src/assets/) (`fotos/`, `l
 
 ## Página Sampa Tech (inicial)
 
-**Endereço:** /homolog/sampa-tech/ · **🧱 Estrutura:** [pages/index.astro](../sites/tech/src/pages/index.astro) · **📝 Conteúdo:** [inicio.md](../sites/tech/src/content/paginas/inicio.md)
+**Endereço:** /intranet/homolog/sampa-tech/ · **🧱 Estrutura:** [pages/index.astro](../sites/tech/src/pages/index.astro) · **📝 Conteúdo:** [inicio.md](../sites/tech/src/content/paginas/inicio.md)
 
 | Seção | 📝 Conteúdo | 🧱 Estrutura | 🎨 Visual |
 |---|---|---|---|
@@ -37,7 +37,7 @@ Fotos e logos: [sites/tech/src/assets/](../sites/tech/src/assets/) (`fotos/`, `l
 
 ## Página Aceleração Vai Tec
 
-**Endereço:** /homolog/sampa-tech/vaitec/ · **🧱 Estrutura:** [pages/vaitec/index.astro](../sites/tech/src/pages/vaitec/index.astro) · **📝 Conteúdo:** [vaitec.md](../sites/tech/src/content/paginas/vaitec.md)
+**Endereço:** /intranet/homolog/sampa-tech/vaitec/ · **🧱 Estrutura:** [pages/vaitec/index.astro](../sites/tech/src/pages/vaitec/index.astro) · **📝 Conteúdo:** [vaitec.md](../sites/tech/src/content/paginas/vaitec.md)
 
 | Seção | 📝 Conteúdo | 🧱 Estrutura | 🎨 Visual |
 |---|---|---|---|

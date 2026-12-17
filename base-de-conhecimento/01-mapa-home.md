@@ -2,7 +2,7 @@
 
 [← Voltar ao índice](../DOCUMENTACAO.md)
 
-**Pasta do site:** [sites/home/](../sites/home/) · **Endereço de teste:** adesampa.com.br/homolog/ · **Produção:** adesampa.com.br/
+**Pasta do site:** [sites/home/](../sites/home/) · **Endereço de teste:** adesampa.com.br/intranet/homolog/ · **Produção:** adesampa.com.br/
 
 Este mapa mostra, para **cada seção de cada página**, onde fica:
 - 📝 **Conteúdo**: o que aparece (textos, links, fotos, cards);
@@ -36,7 +36,7 @@ Fotos, ícones e logos ficam em [sites/home/src/assets/](../sites/home/src/asset
 
 ## Página inicial
 
-**Endereço:** /homolog/ · **🧱 Estrutura:** [pages/index.astro](../sites/home/src/pages/index.astro) · **📝 Conteúdo:** [paginas/inicio.md](../sites/home/src/content/paginas/inicio.md)
+**Endereço:** /intranet/homolog/ · **🧱 Estrutura:** [pages/index.astro](../sites/home/src/pages/index.astro) · **📝 Conteúdo:** [paginas/inicio.md](../sites/home/src/content/paginas/inicio.md)
 
 | Seção (de cima para baixo) | 📝 Conteúdo | 🧱 Estrutura | 🎨 Visual (procure no `site.css`) |
 |---|---|---|---|
@@ -53,7 +53,7 @@ Fotos, ícones e logos ficam em [sites/home/src/assets/](../sites/home/src/asset
 
 ## Sobre
 
-**Endereço:** /homolog/sobre/ · **🧱 Estrutura:** [pages/sobre/index.astro](../sites/home/src/pages/sobre/index.astro) · **📝 Conteúdo:** [paginas/sobre.md](../sites/home/src/content/paginas/sobre.md)
+**Endereço:** /intranet/homolog/sobre/ · **🧱 Estrutura:** [pages/sobre/index.astro](../sites/home/src/pages/sobre/index.astro) · **📝 Conteúdo:** [paginas/sobre.md](../sites/home/src/content/paginas/sobre.md)
 
 | Seção | 📝 Conteúdo | 🧱 Estrutura | 🎨 Visual |
 |---|---|---|---|
@@ -67,7 +67,7 @@ Fotos, ícones e logos ficam em [sites/home/src/assets/](../sites/home/src/asset
 
 ## Comunicação
 
-**Endereço:** /homolog/comunicacao/ · **🧱 Estrutura:** [pages/comunicacao/index.astro](../sites/home/src/pages/comunicacao/index.astro) · **📝 Conteúdo:** [paginas/comunicacao.md](../sites/home/src/content/paginas/comunicacao.md)
+**Endereço:** /intranet/homolog/comunicacao/ · **🧱 Estrutura:** [pages/comunicacao/index.astro](../sites/home/src/pages/comunicacao/index.astro) · **📝 Conteúdo:** [paginas/comunicacao.md](../sites/home/src/content/paginas/comunicacao.md)
 
 | Seção | 📝 Conteúdo | 🧱 Estrutura | 🎨 Visual |
 |---|---|---|---|
@@ -93,7 +93,7 @@ Fotos, ícones e logos ficam em [sites/home/src/assets/](../sites/home/src/asset
 
 ## Publicações
 
-**Endereço:** /homolog/comunicacao/publicacoes/ · **🧱 Estrutura:** [pages/comunicacao/publicacoes/index.astro](../sites/home/src/pages/comunicacao/publicacoes/index.astro)
+**Endereço:** /intranet/homolog/comunicacao/publicacoes/ · **🧱 Estrutura:** [pages/comunicacao/publicacoes/index.astro](../sites/home/src/pages/comunicacao/publicacoes/index.astro)
 
 | Seção | 📝 Conteúdo | 🧱 Estrutura | 🎨 Visual |
 |---|---|---|---|
@@ -105,7 +105,7 @@ Fotos, ícones e logos ficam em [sites/home/src/assets/](../sites/home/src/asset
 
 ## Produtos digitais
 
-**Endereço:** /homolog/comunicacao/produtos-digitais/ · **🧱 Estrutura:** [pages/comunicacao/produtos-digitais/index.astro](../sites/home/src/pages/comunicacao/produtos-digitais/index.astro) · **📝 Conteúdo:** [paginas/produtos-digitais.md](../sites/home/src/content/paginas/produtos-digitais.md)
+**Endereço:** /intranet/homolog/comunicacao/produtos-digitais/ · **🧱 Estrutura:** [pages/comunicacao/produtos-digitais/index.astro](../sites/home/src/pages/comunicacao/produtos-digitais/index.astro) · **📝 Conteúdo:** [paginas/produtos-digitais.md](../sites/home/src/content/paginas/produtos-digitais.md)
 
 | Seção | 📝 Conteúdo | 🧱 Estrutura | 🎨 Visual |
 |---|---|---|---|
@@ -129,7 +129,7 @@ Fotos, ícones e logos ficam em [sites/home/src/assets/](../sites/home/src/asset
 
 ### Páginas de Transparência (Acesso à informação)
 
-Figma: "Exemplo de página de transparência (2)". Exemplo no ar: `adesampa.com.br/homolog/transparencia/acesso-a-informacao/institucional/`.
+Figma: "Exemplo de página de transparência (2)". Exemplo no ar: `adesampa.com.br/intranet/homolog/transparencia/acesso-a-informacao/institucional/`.
 
 | Quero mudar… | Onde | Risco |
 |---|---|---|
@@ -149,7 +149,7 @@ Figma: "Exemplo de página de transparência (2)". Exemplo no ar: `adesampa.com.
 
 ### Transparência > Participação social
 
-**Endereço:** /homolog/transparencia/participacao-social/ · **🧱 Estrutura:** [pages/transparencia/participacao-social/index.astro](../sites/home/src/pages/transparencia/participacao-social/index.astro) · **📝 Conteúdo:** [transparencia/participacao-social.md](../sites/home/src/content/transparencia/participacao-social.md)
+**Endereço:** /intranet/homolog/transparencia/participacao-social/ · **🧱 Estrutura:** [pages/transparencia/participacao-social/index.astro](../sites/home/src/pages/transparencia/participacao-social/index.astro) · **📝 Conteúdo:** [transparencia/participacao-social.md](../sites/home/src/content/transparencia/participacao-social.md)
 
 O arquivo fica na pasta `transparencia/`, mas **não** segue o modelo de Acesso à informação: tem coleção própria (`participacaoSocial` no `content.config.ts`), e a coleção `transparencia` o ignora.
 

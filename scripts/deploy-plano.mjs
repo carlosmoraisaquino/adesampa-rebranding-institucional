@@ -1,7 +1,7 @@
 // Decide QUAIS sites publicar e monta a matriz do job de deploy (GitHub Actions).
 //
 // Regras:
-//   - branch → ambiente: homolog → teste (adesampa.com.br/homolog/), main → producao (adesampa.com.br/).
+//   - branch → ambiente: homolog → teste (adesampa.com.br/intranet/homolog/), main → producao (adesampa.com.br/).
 //     O workflow passa o ambiente em ADESAMPA_AMBIENTE.
 //   - Deploy DESLIGADO enquanto a variável FTP_SERVER não estiver cadastrada no GitHub (primeiro push do
 //     repositório novo): o plano sai vazio, com um aviso, e o workflow fica verde. Ver docs/DEPLOY.md.
@@ -15,7 +15,7 @@
 //   - Só entram sites com publicar: true no mapa SITES (packages/ui/src/data/institucional.ts).
 //
 // Variáveis: EVENTO, SITE_ESCOLHIDO, ULTIMO_OK, ANTES, DEPOIS, ADESAMPA_AMBIENTE, FTP_SERVER, DEPLOY_PRODUCAO. Saída: GITHUB_OUTPUT
-//   matriz = [{"nome":"home","pasta":"homolog","url":"https://adesampa.com.br/homolog/"}], quantidade = N
+//   matriz = [{"nome":"home","pasta":"intranet/homolog","url":"https://adesampa.com.br/intranet/homolog/"}], quantidade = N
 //
 // Teste local: EVENTO=workflow_dispatch SITE_ESCOLHIDO=todos ADESAMPA_AMBIENTE=producao node scripts/deploy-plano.mjs
 import { execFileSync } from 'node:child_process';

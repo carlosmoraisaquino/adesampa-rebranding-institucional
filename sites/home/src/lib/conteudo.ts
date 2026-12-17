@@ -12,7 +12,7 @@ export const NOTICIAS_POR_PAGINA = 6;
 /**
  * Link escrito no conteúdo → endereço final.
  * '' continua '' (pendente); https://, mailto:, tel: e #ancora ficam como estão;
- * o resto é um caminho deste site ("sobre/") e ganha o base (/homolog/sobre/).
+ * o resto é um caminho deste site ("sobre/") e ganha o base (/intranet/homolog/sobre/).
  */
 export function resolverLink(link: string): string {
   const l = link.trim();

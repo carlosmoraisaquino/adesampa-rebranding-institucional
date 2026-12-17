@@ -5,7 +5,7 @@ import { atributosLink } from '@adesampa/ui/links';
 /**
  * Link escrito no conteúdo → endereço final.
  * '' continua '' (pendente); https://, mailto:, tel: e #ancora ficam como estão;
- * o resto é um caminho deste site ("cursos/") e ganha o base (/homolog/sampa-empreende/cursos/).
+ * o resto é um caminho deste site ("cursos/") e ganha o base (/intranet/homolog/sampa-empreende/cursos/).
  */
 export function resolverLink(link: string): string {
   const l = link.trim();

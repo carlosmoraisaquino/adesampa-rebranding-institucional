@@ -8,9 +8,9 @@ Cada site fica em `sites/<site>/`:
 
 | Site | Pasta | Endereço de teste |
 |---|---|---|
-| Home (ADE SAMPA) | `sites/home/` | adesampa.com.br/homolog/ (produção: adesampa.com.br/) |
-| Sampa Tech | `sites/tech/` | adesampa.com.br/homolog/sampa-tech/ (produção: adesampa.com.br/sampa-tech/) |
-| Teia | `sites/teia/` | adesampa.com.br/homolog/teia/ (produção: adesampa.com.br/teia/) |
+| Home (ADE SAMPA) | `sites/home/` | adesampa.com.br/intranet/homolog/ (produção: adesampa.com.br/) |
+| Sampa Tech | `sites/tech/` | adesampa.com.br/intranet/homolog/sampa-tech/ (produção: adesampa.com.br/sampa-tech/) |
+| Teia | `sites/teia/` | adesampa.com.br/intranet/homolog/teia/ (produção: adesampa.com.br/teia/) |
 
 O que é **igual em todos os sites** (cabeçalho, menu, rodapé, fonte) fica em `packages/ui/`. Mudou ali, muda em todos.
 

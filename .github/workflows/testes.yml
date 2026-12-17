@@ -10,7 +10,7 @@
 #      e não a soma de todos. Um site novo em sites/ entra sozinho na lista.
 # Os relatórios com as capturas ficam em "Artifacts" no resumo da execução (um por site).
 # Deploy: jobs "planejar" e "deploy" abaixo (só no main e no homolog, depois dos testes):
-#   homolog → ambiente "teste"    → https://adesampa.com.br/homolog/
+#   homolog → ambiente "teste"    → https://adesampa.com.br/intranet/homolog/
 #   main    → ambiente "producao" → https://adesampa.com.br/
 
 name: Testes e deploy
@@ -187,7 +187,7 @@ jobs:
           SITE_ESCOLHIDO: ${{ inputs.site }}
           ANTES: ${{ github.event.before }}
           DEPOIS: ${{ github.sha }}
-          # Branch → ambiente. main = produção (raiz de adesampa.com.br); homolog = homologação (/homolog/).
+          # Branch → ambiente. main = produção (raiz de adesampa.com.br); homolog = homologação (/intranet/homolog/).
           ADESAMPA_AMBIENTE: ${{ github.ref_name == 'main' && 'producao' || 'teste' }}
           # Vazia = deploy desligado (o plano sai vazio, com aviso). Cadastre em Settings → Variables.
           FTP_SERVER: ${{ vars.FTP_SERVER }}
@@ -315,7 +315,7 @@ jobs:
           fi
           echo "::notice::Pasta ./${rel} confirmada para o site $SITE."
 
-          # Caminho ABSOLUTO da pasta (ex.: /www/homolog/), usado como server-dir no envio.
+          # Caminho ABSOLUTO da pasta (ex.: /www/intranet/homolog/), usado como server-dir no envio.
           # Motivo: o FTP-Deploy-Action v4.3.5 apaga PASTAS removidas do build usando "/" + server-dir
           # (ftp-deploy, syncProvider.ts removeFolder). Com "./homolog/" ele tentava "/homolog/…", que não
           # existe quando o FTP abre numa pasta que não é a raiz (ex.: www/) → erro 550 e deploy travado.
@@ -350,7 +350,7 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
           local-dir: ./sites/${{ matrix.site.nome }}/dist/
-          # ABSOLUTO (ex.: /www/homolog/), descoberto no passo "Conferir a pasta de destino": com caminho
+          # ABSOLUTO (ex.: /www/intranet/homolog/), descoberto no passo "Conferir a pasta de destino": com caminho
           # relativo, a ferramenta não consegue apagar pastas (erro 550). Ver docs/DEPLOY.md.
           server-dir: ${{ steps.destino.outputs.dir }}
           # Arquivos removidos do build também são removidos do servidor (só os que este deploy enviou;

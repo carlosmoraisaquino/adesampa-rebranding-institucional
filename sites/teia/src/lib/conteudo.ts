@@ -5,7 +5,7 @@ import { atributosLink } from '@adesampa/ui/links';
 /**
  * Link escrito no conteúdo → endereço final.
  * '' continua '' (pendente); https://, mailto:, tel: e #ancora ficam como estão;
- * o resto é um caminho deste site e ganha o base (/homolog/teia/…).
+ * o resto é um caminho deste site e ganha o base (/intranet/homolog/teia/…).
  */
 export function resolverLink(link: string): string {
   const l = link.trim();
