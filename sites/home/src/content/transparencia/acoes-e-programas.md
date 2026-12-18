@@ -7,7 +7,7 @@ data: 2026-11-05
 hora: '09:05'
 provisoria: false
 ---
-A [Execução Orçamentária](https://prefeitura.sp.gov.br/web/planejamento/w/execucao_orcamentaria) consiste no cumprimento das regras para a realização da despesa tributária, conforme a disponibilidade financeira da Prefeitura Municipal de São Paulo (PMSP). Dessa forma, a execução orçamentária pode ser entendida como a **trajetória da despesa pública**, com **identificação** das condições de seu **início** e seu **término**.
+A [Execução Orçamentária](https://prefeitura.sp.gov.br/web/planejamento/w/execucao_orcamentaria) consiste no cumprimento das regras para a realização da despesa tributária, conforme a disponibilidade financeira da Prefeitura Municipal de São Paulo (PMSP). Dessa forma, a execução orçamentária pode ser entendida como a **trajetória da despesa pública**, com **identificação** das condições de seu **início** e seu término.
 
 O [Plano Plurianual (PPA)](https://prefeitura.sp.gov.br/web/planejamento/w/ppa), previsto no art. 165, I da [Constituição Federal](https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm), é o principal **instrumento de planejamento** público para orientação estratégica, que estabelecerá, de forma regionalizada, as diretrizes, objetivos e metas da administração pública para as despesas de capital e outras delas decorrentes e para as relativas aos programas de duração continuada.
 
