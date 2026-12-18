@@ -1,6 +1,6 @@
 # Testes
 
-Os testes rodam sozinhos no GitHub a cada push, e **nada é publicado se algum falhar**. Rodar no computador antes do push economiza tempo: o erro aparece em segundos, em vez de minutos.
+A cada push, o GitHub roda só as baterias **rápidas** (`astro check`, build, unitários, identidade e links; ~2 min), e **nada é publicado se alguma falhar**. As baterias **visuais** (Chrome) não rodam no push: rode-as no computador (`npm test`) ou no GitHub em *Run workflow*, marcando "Rodar também os testes visuais". Push só de documentação não dispara o workflow.
 
 ## Como rodar
 

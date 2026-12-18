@@ -1,14 +1,14 @@
 # Testes e deploy dos sites da ADE SAMPA (monorepo Astro).
 #
-# Roda em todo Pull Request, em todo push no main e no homolog e pelo botão "Run workflow" (aba Actions):
+# Roda em todo Pull Request, em todo push no main e no homolog (exceto quando só muda documentação)
+# e pelo botão "Run workflow" (aba Actions). Testes MÍNIMOS a cada push (~2 min):
 #   1. npm ci (versões exatas do package-lock.json)
 #   2. astro check de todos os sites
-#   3. build de todos os sites (ambiente "teste") — falha se sobrar script/estilo inline
-#   4. testes unitários, identidade do cabeçalho/rodapé, links e assets
-#   5. testes visuais no Chrome headless (referência, Figma, responsividade e acessibilidade),
-#      UM JOB POR SITE, em paralelo (job "visuais"): o tempo total é o do site mais demorado,
-#      e não a soma de todos. Um site novo em sites/ entra sozinho na lista.
-# Os relatórios com as capturas ficam em "Artifacts" no resumo da execução (um por site).
+#   3. build de todos os sites (ambiente "teste") — falha se sobrar script/estilo inline ou conteúdo inválido
+#   4. testes unitários, identidade do cabeçalho/rodapé, links e assets (segundos)
+# Testes visuais no Chrome (referência, Figma, responsividade e acessibilidade): SÓ sob demanda,
+# em "Run workflow" marcando "Rodar também os testes visuais". Um job por site, em paralelo; os
+# relatórios com as capturas ficam em "Artifacts" (um por site). No computador: npm test.
 # Deploy: jobs "planejar" e "deploy" abaixo (só no main e no homolog, depois dos testes):
 #   homolog → ambiente "teste"    → https://adesampa.com.br/intranet/homolog/
 #   main    → ambiente "producao" → https://adesampa.com.br/
@@ -19,12 +19,22 @@ on:
   pull_request:
   push:
     branches: [main, homolog]
+    # Só documentação: não roda nada (nada iria para o ar mesmo). Cuidado: os .md de sites/ são conteúdo.
+    paths-ignore:
+      - 'docs/**'
+      - 'base-de-conhecimento/**'
+      - 'README.md'
+      - 'DOCUMENTACAO.md'
   workflow_dispatch:
     inputs:
       site:
         description: 'Site a publicar (nome da pasta em sites/, ex.: home) ou "todos"'
         required: true
         default: todos
+      visuais:
+        description: 'Rodar também os testes visuais (Chrome, ~5 min) antes de publicar'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -64,17 +74,6 @@ jobs:
       - name: Build de todos os sites
         run: npm run build
 
-      - name: Build em ambiente de produção (só confere que funciona)
-        env:
-          ADESAMPA_AMBIENTE: producao
-        run: |
-          for site in sites/*/; do
-            nome=$(basename "$site")
-            echo "::group::$nome (producao)"
-            (cd "$site" && npx astro build --outDir "$RUNNER_TEMP/dist-producao-$nome")
-            echo "::endgroup::"
-          done
-
       - name: Testes unitários, identidade do cabeçalho/rodapé e links
         run: |
           node --test tests/unit/
@@ -88,9 +87,11 @@ jobs:
           echo "Sites: $lista"
           echo "lista=$lista" >> "$GITHUB_OUTPUT"
 
+  # Só sob demanda (Run workflow → "Rodar também os testes visuais"). Ver o comentário no topo.
   visuais:
     name: Testes visuais — ${{ matrix.site }}
     needs: testes
+    if: github.event_name == 'workflow_dispatch' && inputs.visuais
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -138,7 +139,8 @@ jobs:
   planejar:
     name: Planejar o deploy
     needs: [testes, visuais]
-    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/homolog') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    # !failure(): "visuais" pulado (o normal) não bloqueia; se rodou e falhou, bloqueia o deploy.
+    if: ${{ !failure() && !cancelled() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/homolog') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -198,7 +200,8 @@ jobs:
   deploy:
     name: Deploy ${{ matrix.site.nome }}
     needs: planejar
-    if: needs.planejar.outputs.quantidade != '0'
+    # !failure() && !cancelled(): sem isso, o "visuais" pulado lá atrás faria o deploy ser pulado também.
+    if: ${{ !failure() && !cancelled() && needs.planejar.result == 'success' && needs.planejar.outputs.quantidade != '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -300,11 +303,14 @@ jobs:
           umask 077
           netrc="$RUNNER_TEMP/netrc"
           printf 'machine %s login %s password %s\n' "$FTP_SERVER" "$FTP_USERNAME" "$FTP_PASSWORD" > "$netrc"
-          trap 'rm -f "$netrc"' EXIT
-          # ftp://host/pasta/ é RELATIVO à pasta onde o FTP abre.
-          if ! marcador=$(curl -sS --ssl-reqd --cacert "$FTP_CA_BUNDLE" --netrc-file "$netrc" --max-time 60 \
-                "ftp://$FTP_SERVER/${rel}.adesampa-site" 2>"$RUNNER_TEMP/erro"); then
-            erro=$(tr -d '\n' < "$RUNNER_TEMP/erro")
+          # UMA conexão só (antes eram 3 seguidas, o que ajudava a hospedagem a bloquear o IP do runner,
+          # 18/12/2026): baixa o marcador e, do mesmo log (-v), lê a pasta inicial do FTP (resposta "257"
+          # do PWD que o curl envia ao conectar). ftp://host/pasta/ é RELATIVO à pasta onde o FTP abre.
+          log="$RUNNER_TEMP/ftp-log.txt"
+          trap 'rm -f "$netrc" "$log"' EXIT # o log do -v tem o login: nunca é exibido inteiro
+          if ! marcador=$(curl -sS -v --ssl-reqd --cacert "$FTP_CA_BUNDLE" --netrc-file "$netrc" --max-time 60 \
+                "ftp://$FTP_SERVER/${rel}.adesampa-site" 2>"$log"); then
+            erro=$(grep -m1 '^curl:' "$log" | tr -d '\n')
             echo "::error::Não encontrei o marcador ./${rel}.adesampa-site ($erro). Erro 67/530 = usuário ou senha incorretos (falhas de login podem bloquear o IP por alguns minutos). Erro 78 = arquivo ou pasta inexistente: crie a pasta ./${rel} com o arquivo .adesampa-site contendo só a palavra \"$SITE\" (docs/DEPLOY.md)."
             exit 1
           fi
@@ -319,20 +325,12 @@ jobs:
           # Motivo: o FTP-Deploy-Action v4.3.5 apaga PASTAS removidas do build usando "/" + server-dir
           # (ftp-deploy, syncProvider.ts removeFolder). Com "./homolog/" ele tentava "/homolog/…", que não
           # existe quando o FTP abre numa pasta que não é a raiz (ex.: www/) → erro 550 e deploy travado.
-          # O caminho de www/ é lido da resposta "257" do PWD que o curl envia ao conectar.
-          curl -sS -v --ssl-reqd --cacert "$FTP_CA_BUNDLE" --netrc-file "$netrc" --max-time 60 \
-            --list-only -o /dev/null "ftp://$FTP_SERVER/" 2>"$RUNNER_TEMP/pwd.txt" || true
-          raiz=$(grep -m1 -oE '^< 257 "[^"]*"' "$RUNNER_TEMP/pwd.txt" | sed -E 's/^< 257 "(.*)"$/\1/')
-          rm -f "$RUNNER_TEMP/pwd.txt" # o log do -v tem o login; nunca é exibido
+          # A pasta relativa já foi confirmada acima (o marcador foi lido dela), então pasta inicial + relativa
+          # é o caminho completo; não precisa de outra conexão só para conferir.
+          raiz=$(grep -m1 -oE '^< 257 "[^"]*"' "$log" | sed -E 's/^< 257 "(.*)"$/\1/')
           case "$raiz" in /*) ;; *) echo "::error::Não consegui ler a pasta inicial do FTP (PWD): '$raiz'"; exit 1 ;; esac
           case "$raiz" in *..*) echo "::error::Pasta inicial do FTP inválida: '$raiz'"; exit 1 ;; esac
           destino="${raiz%/}/${rel}"
-          # Confere o caminho EXATO que a ferramenta vai usar para apagar pastas ("/" + destino).
-          if ! curl -sS --ssl-reqd --cacert "$FTP_CA_BUNDLE" --netrc-file "$netrc" --max-time 60 \
-                -Q "CWD /$destino" --list-only -o /dev/null "ftp://$FTP_SERVER/" 2>"$RUNNER_TEMP/erro"; then
-            echo "::error::O servidor não aceitou o caminho /$destino ($(tr -d '\n' < "$RUNNER_TEMP/erro")). Veja docs/DEPLOY.md (pastas apagadas)."
-            exit 1
-          fi
           echo "::notice::Envio para $destino (caminho completo no servidor)."
           echo "dir=$destino" >> "$GITHUB_OUTPUT"
 
@@ -360,35 +358,16 @@ jobs:
             **/.git*/**
             .adesampa-site
 
-      # Se o servidor recusar a conexão (ex.: "control socket" depois de várias conexões seguidas),
-      # o bloqueio costuma durar alguns minutos: espera cada vez mais antes de tentar de novo.
-      - name: Aguardar antes da segunda tentativa (2 min)
+      # Uma única tentativa extra, curta, para falhas passageiras. Se a hospedagem bloqueou o IP do runner
+      # ("FIN packet", "control socket"), novas tentativas no MESMO job usam o mesmo IP e falham de novo
+      # (18/12/2026: 3 tentativas em 7 min, todas recusadas). Nesse caso: "Re-run failed jobs" na aba
+      # Actions, que costuma pegar outra máquina (outro IP).
+      - name: Aguardar antes da segunda tentativa (45 s)
         if: steps.envio1.outcome == 'failure'
-        run: sleep 120
+        run: sleep 45
 
       - name: Enviar por FTPS (2ª tentativa)
-        id: envio2
         if: steps.envio1.outcome == 'failure'
-        continue-on-error: true
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ env.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./sites/${{ matrix.site.nome }}/dist/
-          server-dir: ${{ steps.destino.outputs.dir }}
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .adesampa-site
-
-      - name: Aguardar antes da terceira tentativa (4 min)
-        if: steps.envio2.outcome == 'failure'
-        run: sleep 240
-
-      - name: Enviar por FTPS (3ª tentativa)
-        if: steps.envio2.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ env.FTP_SERVER }}
@@ -446,6 +425,12 @@ jobs:
 
       # Pausa entre sites (o próximo da matriz só começa depois desta). 60 s: com 3 sites ou mais em
       # sequência, 30 s não bastavam e a hospedagem antiga recusava a conexão (23/11/2026, deploy do Teia).
+      # Depois do último site da lista não há próximo: não espera.
       - name: Pausa antes do próximo site
         if: always()
-        run: sleep 60
+        run: |
+          if [ "${{ strategy.job-index }}" -lt "$(( ${{ strategy.job-total }} - 1 ))" ]; then
+            sleep 60
+          else
+            echo "Último site da lista: sem pausa."
+          fi

@@ -139,8 +139,8 @@ O **submenu** (a faixa abaixo do cabeçalho, com o logo do programa e âncoras) 
 
 ```
 push no homolog (→ adesampa.com.br/intranet/homolog/) ou no main (→ adesampa.com.br/)
-  → testes      (check, build em teste e em produção, unitários, identidade, links)
-  → visuais     (um job por site, em paralelo, no Chrome: referência, Figma, responsividade e acessibilidade)
+  → testes      (check, build, unitários, identidade, links: ~2 min)
+  → visuais     (só sob demanda, em Run workflow: um job por site, no Chrome — referência, Figma, responsividade e acessibilidade)
   → planejar    (scripts/deploy-plano.mjs: o que mudou desde o último deploy bem-sucedido?)
   → deploy      (um site por vez, por FTPS, conferindo o marcador .adesampa-site; depois confere no ar)
 ```

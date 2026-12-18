@@ -65,7 +65,7 @@ O GitHub publica **só o que mudou** desde a última publicação que deu certo 
 | O que aparece | O que fazer |
 |---|---|
 | ❌ num passo de **teste** | A mudança tem um problema. Abra a execução e leia a anotação de erro. Veja [10 — Erros comuns](10-erros-comuns.md) |
-| ❌ no **deploy** de um site, com erro de conexão (ex.: `control socket`) | O servidor recusou a conexão naquele momento. O GitHub já tenta 3 vezes sozinho. Se ainda falhar, abra a execução e clique em **Re-run failed jobs**: só o site que falhou é publicado de novo |
+| ❌ no **deploy** de um site, com erro de conexão (ex.: `control socket`) | O servidor recusou a conexão naquele momento. O GitHub já tenta 2 vezes sozinho. Se ainda falhar, abra a execução e clique em **Re-run failed jobs**: só o site que falhou é publicado de novo |
 | `Chrome não iniciou o DevTools` | O navegador do teste demorou a abrir. Clique em **Re-run failed jobs** |
 | O deploy de um site novo para dizendo que falta o marcador | Falta criar a pasta e o arquivo `.adesampa-site` no servidor (ver [07 — Criar um site](07-criar-site.md#7-o-marcador-no-servidor)) |
 | ✅ verde, mas o site parece igual | Primeiro, **Ctrl+F5**. Se continuar, rode **Run workflow** com `todos` |

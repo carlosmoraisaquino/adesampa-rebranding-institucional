@@ -126,12 +126,19 @@ Abra o `relatorio.html` no navegador. No GitHub, as mesmas imagens ficam em **Ac
 
 ## Testes no GitHub
 
-A cada push, o GitHub roda **tudo**, nesta ordem:
+A cada push, o GitHub roda só os testes **rápidos** (cerca de 2 minutos), nesta ordem:
 
 ```
 1. confere os tipos (check)  →  2. gera os sites (build)  →  3. unitários, identidade e links
-→  4. testes visuais (todos os sites ao mesmo tempo)  →  5. publica (só no main)
+→  4. publica (no homolog e no main)
 ```
+
+Os **testes visuais** (Chrome: referência, Figma, responsividade e acessibilidade) **não** rodam no push, porque demoravam vários minutos. Eles continuam disponíveis:
+
+- no computador, com `npm test` (ou `npm test -- home`), antes de mudanças 🟡 e 🔴 da tabela acima;
+- no GitHub, sob demanda: **Actions → Testes e deploy → Run workflow**, marcando **"Rodar também os testes visuais"**. Se algum falhar, nada é publicado.
+
+Push que muda **só** documentação (`docs/`, `base-de-conhecimento/`, `README.md`, `DOCUMENTACAO.md`) não dispara nada.
 
 Acompanhe na aba **Actions** do repositório. ✅ verde = passou e publicou; ❌ vermelho = algo falhou e **nada foi publicado**. Clique na execução para ver o que falhou: as falhas aparecem como anotações no resumo.
 

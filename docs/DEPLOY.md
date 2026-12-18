@@ -16,9 +16,9 @@ Fluxo de trabalho sugerido: trabalhe em `homolog` (ou num PR para `homolog`), co
 ## Como funciona
 
 1. **Push no `main` ou no `homolog`** dispara o workflow. Ele também pode ser disparado pelo botão *Run workflow* na aba Actions (escolha a branch no seletor).
-2. **Testes:** roda `check`, build e todos os testes. Se algum falhar, nada é publicado e o site no ar continua como estava.
-   - Os testes visuais (no Chrome) rodam **um job por site, em paralelo** ("Testes visuais — home", "— tech"…). O tempo total é o do site mais demorado. Cada job guarda as capturas no seu próprio *Artifact* (`relatorios-visuais-<site>`).
-   - Um site novo em `sites/` entra sozinho na lista.
+2. **Testes:** roda `check`, build, unitários, identidade e links (~2 min). Se algum falhar, nada é publicado e o site no ar continua como estava.
+   - Os testes visuais (no Chrome) **só rodam sob demanda**: *Run workflow* com "Rodar também os testes visuais" marcado. Aí rodam **um job por site, em paralelo**, e o deploy só acontece se todos passarem. Cada job guarda as capturas no seu próprio *Artifact* (`relatorios-visuais-<site>`).
+   - Push que muda só documentação (`docs/`, `base-de-conhecimento/`, `README.md`, `DOCUMENTACAO.md`) não dispara o workflow.
 3. **Planejar:** o script [scripts/deploy-plano.mjs](../scripts/deploy-plano.mjs) decide quais sites publicar.
    - **Sem a variável `FTP_SERVER` cadastrada, o deploy fica desligado:** o plano sai vazio, com um aviso, e o workflow fica verde. É o que acontece no primeiro push do repositório.
    - **Produção tem chave própria:** no `main`, só publica com a variável `DEPLOY_PRODUCAO` = `true`.
@@ -28,8 +28,8 @@ Fluxo de trabalho sugerido: trabalhe em `homolog` (ou num PR para `homolog`), co
    - No *Run workflow*, o campo "site" aceita o nome de um site ou "todos".
 4. **Deploy:** um site por vez, por FTPS (servidor da variável `FTP_SERVER`).
    - Antes de enviar, confere o certificado TLS do servidor e o marcador `.adesampa-site` na pasta de destino, para não sobrescrever a pasta errada.
-   - Se o envio falhar, tenta de novo até 3 vezes: espera 2 min antes da 2ª tentativa e 4 min antes da 3ª.
-   - Entre um site e outro, pausa de 60 s (hospedagens compartilhadas recusam muitas conexões FTP seguidas).
+   - Se o envio falhar, tenta **uma** vez mais, depois de 45 s. Se a hospedagem bloqueou o IP da máquina do GitHub, insistir na mesma máquina não adianta: use *Re-run failed jobs*, que costuma pegar outra máquina (outro IP).
+   - Entre um site e outro, pausa de 60 s (hospedagens compartilhadas recusam muitas conexões FTP seguidas). Depois do último site, não há pausa.
    - Depois de enviar, confere no ar a página, a 404 e os cabeçalhos de segurança.
 
 ## Configuração no GitHub (uma vez)
@@ -75,7 +75,7 @@ Se a hospedagem abrir o FTP **acima** da pasta pública (ex.: em `/home/usuario/
 | "Não encontrei o marcador …" | Erro 67/530: usuário ou senha incorretos. Erro 78: falta a pasta ou o arquivo `.adesampa-site`. | Confira os segredos ou crie a pasta e o marcador (tabela acima). |
 | Actions verde, mas o site no ar não mudou | Cache do navegador, ou nenhum site mudou desde o último deploy bem-sucedido. | Ctrl+F5. Para forçar: *Run workflow* → `todos`. |
 | "Chrome não iniciou o DevTools" | O Chrome demorou a abrir no runner do GitHub. | Os testes usam uma porta livre escolhida pelo Chrome, esperam 30 s e tentam 3 vezes. Se ainda acontecer, rode o workflow de novo. |
-| Deploy de um site falha com `AggregateError: (control socket)` | O servidor recusou a conexão FTP: muitas conexões seguidas do mesmo endereço. | O deploy já espera e tenta 3 vezes. Se ainda falhar, abra a execução e clique em *Re-run failed jobs*: só o site que falhou é publicado de novo. |
+| Deploy de um site falha com `AggregateError: (control socket)` | O servidor recusou a conexão FTP: muitas conexões seguidas do mesmo endereço. | O deploy já tenta 2 vezes. Se ainda falhar, abra a execução e clique em *Re-run failed jobs*: só o site que falhou é publicado de novo. |
 | Página antiga no navegador | Cache do navegador. | Ctrl+F5. O HTML é servido com `no-cache`, e CSS/JS têm nome com hash. |
 | <a id="pastas-apagadas"></a>Deploy falha com `FTPError: 550 /…: No such file or directory` (pastas apagadas) | Defeito do FTP-Deploy-Action v4.3.5: ele apaga as **pastas** que saíram do build usando `"/" + server-dir` ([syncProvider.ts](https://github.com/SamKirkland/ftp-deploy/blob/v1.2.4/src/syncProvider.ts#L127)). Com caminho relativo, isso quebra quando o FTP não abre na raiz do servidor. | Já tratado: o passo "Conferir a pasta de destino" lê a pasta inicial do FTP (PWD, ex.: `/www`), monta o caminho completo (`/www/intranet/homolog/`), confere que o servidor aceita esse caminho e o usa como `server-dir`. Se esse passo falhar, a mensagem mostra o caminho recusado. |
 | Cabeçalhos de segurança ausentes (aviso) | `mod_headers` desativado na hospedagem. | Peça a ativação à hospedagem. O site funciona sem eles. |
